@@ -5,15 +5,15 @@
 Limited Additional Mechanisms for PKIX and SMIME             D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              C. Bonnell
-Expires: 4 May 2027                            TurboLight Solutions, LLC
+Expires: 6 June 2027                           TurboLight Solutions, LLC
                                                                  J. Gray
                                                                  Entrust
                                                             M. Ounsworth
                                                           Cryptic Forest
-                                                         31 October 2026
+                                                         3 December 2026
 
 
-                       Embedded Alternate Issuers
+                 Embedded Alternate Issuer Certificates
               draft-davidben-lamps-turducken-certs-latest
 
 Abstract
@@ -22,10 +22,10 @@ Abstract
    certificates within a single outer certificate.  The outer
    certificate remains parseable to a legacy relying party that is
    unaware of this specification.  Each alternate certificate certifies
-   the same subject information, but with a different issuer.  Rather
-   than a general-purpose mechanism, embedded alternate certificates are
-   a temporary measure for PKI transitions, such as the post-quantum
-   transition, in PKIs with significant legacy deployments.
+   the same subject information, but with a different issuer.  This can
+   be used to help TLS on the Web transition securely to post-quantum
+   authentication, as well as other PKI transitions with similar
+   constraints.
 
 About This Document
 
@@ -61,7 +61,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 4 May 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -80,8 +80,6 @@ Copyright Notice
 Table of Contents
 
    1.  Introduction
-     1.1.  Subject and Issuer Transitions
-     1.2.  Combining Multiple Issuers
    2.  Conventions and Definitions
      2.1.  Terminology
    3.  Overview
@@ -95,16 +93,21 @@ Table of Contents
    5.  Relying Parties
      5.1.  Reconstructing the Alternate Certificate
      5.2.  Checking Issuer-Specific Extensions
+     5.3.  Input Certificates and Validated Certificates
    6.  Deployment Considerations
      6.1.  Legacy Services
-     6.2.  Certificate Transparency Log Sizes
+     6.2.  Legacy Relying Parties
+     6.3.  Certificate Sizes
+     6.4.  Certificate Transparency Log Sizes
    7.  Security Considerations
-     7.1.  Validation
-     7.2.  Certificate Mismatch
+     7.1.  Post-Quantum Transition
+       7.1.1.  Security of Upgraded Services
+       7.1.2.  Handling Legacy Services
+     7.2.  Separate Certificates
+     7.3.  Certificate Mismatch
    8.  IANA Considerations
      8.1.  PKIX Module Identifier
-     8.2.  PKIX Certificate Extension
-     8.3.  Versioned Transparency Item Types
+     8.2.  Versioned Transparency Item Types
    9.  References
      9.1.  Normative References
      9.2.  Informative References
@@ -114,144 +117,88 @@ Table of Contents
 
 1.  Introduction
 
-   An X.509 certificate [RFC5280] relates two entities in a PKI: a
-   _subject_ described by the certificate and an _issuer_ who has
-   certified that information.  If a relying party trusts the issuer to
-   only certify correct subject information, it can trust the subject
-   information in the certificate.
+   In transitioning a Public Key Infrastructure (PKI) to post-quantum
+   cryptography, it is necessary to reconfigure relying parties to
+   reject legacy trust anchors before cryptographically-relevant quantum
+   computers (CRQCs) become readily available.  Otherwise, provisioning
+   a service with a post-quantum certificate does not prevent downgrade
+   attacks.  An attacker equipped with a CRQC can attack any still-
+   trusted legacy trust anchor in order to forge a trusted certificate
+   for the service.  The service's choice of CA does not impact this
+   attack.  Any CA which the relying party trusts for the service can be
+   an attack vector.
 
-   Security transitions in a PKI must coordinate certificate changes
-   across this system.  For example, securing a PKI application against
-   a Cryptographically Relevant Quantum Computer (CRQC) requires issuers
-   to issue some form of post-quantum certificate, services to deploy
-   those certificates, and relying parties to require these
-   certificates.
+   In some applications, such as TLS on the Web, removing legacy trust
+   anchors is particularly challenging:
 
-   Until the final step, post-quantum certificates do not prevent
-   attacks.  Suppose example.com has deployed post-quantum certificates,
-   but legacy.example has not.  A relying party must trust both post-
-   quantum and traditional CAs to support both services.  However, this
-   enables a downgrade attack against example.com.  A CRQC can simply
-   break the traditional CA's key and forge a certificate for
-   example.com.
+   *  Upgraded relying parties must continue to support legacy services
+      that do not yet support post-quantum algorithms.  Waiting for
+      services to universally become post-quantum-capable will take
+      time.
 
-   That is, in order to protect services against CRQC, relying parties
-   must remove support for existing traditional, quantum-vulnerable CAs.
-   This poses a compatibility challenge for PKIs with a large number of
-   existing services.
+   *  Relying parties support enough services that out-of-band
+      configuration of which services have migrated to post-quantum is
+      impractical.
 
-1.1.  Subject and Issuer Transitions
+   *  Services must themselves continue to support legacy relying
+      parties that do not support post-quantum algorithms or trust
+      anchors.
 
-   A PKI transition might change the subject information (e.g. new
-   subject key algorithms), the issuer (e.g. new issuer key algorithms
-   or new issuers entirely), or both.  When both change, as in the post-
-   quantum transition, the two changes can still complete on separate
-   timelines, with different parties taking action:
+   *  In addition to lacking post-quantum algorithms, some legacy
+      services are also unable to configure and select between multiple
+      certificates based on trust anchor or CA signature.  This
+      precludes a solution whereby services are automatically issued
+      separate traditional and PQ-rooted-traditional certificate chains.
 
-   *  Subject transitions often require changes to a service's software
-      stack and key management.  For example, to authenticate with an
-      ML-DSA [FIPS204] end-entity key, TLS [RFC9846] serving software
-      must support ML-DSA, and the operator must maintain an ML-DSA
-      private key.
+   To satisfy these constraints, upgraded relying parties must be able
+   to remove all legacy trust anchors while remaining compatible with
+   supported services, including those that continue to use a
+   traditional end entity key.  Services that fail to upgrade must only
+   compromise their own traffic, and not traffic between upgraded
+   relying parties and upgraded services.  Migrating to the following
+   state achieves this:
 
-   *  Issuer transitions impact fields that are generally opaque to the
-      service, such as the certificate signature.  In principle, a CA or
-      ACME server [RFC8555] operator could simply reconfigure itself to
-      issue from the new issuer.  Deployed services will then
-      automatically apply the issuer transition as they renew
-      certificates.
+   1.  Legacy services serve certificates with post-quantum issuers,
+       even if the end entity keys are still traditional.  This is known
+       as a _post-quantum opt-out certificate_.
 
-   PKIs typically have many more service operators than CA operators.
-   Issuer transitions that only require CA operator action can complete
-   sooner.  In the post-quantum transition, although both issuer and
-   subject changes are necessary to protect a given service, only the
-   issuer transition needs to _complete_ to prevent the downgrade
-   attack.  Concretely:
+   2.  Upgraded relying parties only accept post-quantum issuers, but
+       accept both post-quantum and traditional end entity keys.
 
-   1.  Relying parties add support for post-quantum subject keys and
-       post-quantum CAs.
+   A post-quantum opt-out certificate serves as a quantum-resistant
+   proof that the service has authorized a traditional end entity key
+   for upgraded relying parties.  Section 7.1, [PQ-AUTH-ROADMAP], and
+   [IETF126-PQ-AUTH] discuss how, by requiring legacy services to
+   present opt-out certificates, post-quantum services can be protected
+   from downgrade, while legacy services can continue to work.
 
-   2.  Some services migrate ahead of time, but many legacy services
-       exist.  Relying parties must remain compatible with legacy
-       services, so the downgrade attack is possible.
+   However, the final two constraints prevent one from simply replacing
+   every legacy service's certificate on renewal.  The legacy services
+   would lose compatibility with legacy relying parties who do not have,
+   or are incapable of processing, a post-quantum certification path and
+   trust anchor.
 
-   3.  Existing ACME servers are reconfigured to start issuing from
-       post-quantum CAs, instead of traditional CAs.
+   This document addresses this final hurdle: it defines a mechanism to
+   embed the post-quantum opt-out certificate into a legacy certificate
+   in a way that will be ignored by legacy relying parties unaware of
+   this specification.  This delivers the post-quantum opt-out signal to
+   upgraded relying parties, while still presenting a compatible
+   certificate to unmodified legacy relying parties.  The embedding
+   construction is also designed to meet two other requirements:
 
-   4.  Legacy services automatically switch to post-quantum CAs when
-       renewing certificates.  Although their subject keys are still
-       traditional, this is sufficient to unblock step 5 below.  These
-       certificates are "post-quantum opt-out certificates" for these
-       legacy services.
+   *  It avoids increasing the size of logged precertificates in
+      Certificate Transparency (CT), as described in Section 6.4.
 
-   5.  After certificates are automatically replaced, relying parties
-       remove traditional CAs while retaining support for traditional
-       subject keys.  This is enough to prevent the downgrade attack.
+   *  It aims to mitigate security risks of mismatched certificate
+      contents between the outer and alternate certificates, as
+      described in Section 7.3.
 
-   6.  Legacy services individually upgrade their subject keys and
-       replace their opt-out certificates with fully post-quantum
-       certificates.
-
-   In this example, steps 1 through 5 do not require waiting on all
-   service operators.  Step 6 does and will thus take time to fully
-   complete, but the downgrade attack has been prevented by step 5.
-   Although opt-out certificates have quantum-vulnerable subject keys,
-   they are issued by post-quantum CAs.  Provided relying parties remove
-   all traditional CAs, a CRQC cannot forge one for a post-quantum
-   service.  [PQ-AUTH-ROADMAP] and [IETF126-PQ-AUTH] discuss this
-   dynamic in more detail.
-
-   However, these opt-out certificates are not compatible with legacy
-   relying parties.  A legacy relying party will not support post-
-   quantum algorithms, much less post-quantum CAs.  Steps 3 and 4 are
-   not viable in applications with many relying party instances (e.g.
-   many web browser installs) and require further refinement.
-
-1.2.  Combining Multiple Issuers
-
-   With sufficient deployment capabilities, a CA or ACME server
-   [RFC8555] operator could issue _both_ an older and a newer
-   certificate, relying on an online protocol like TLS to select between
-   them:
-
-   *  If issuance protocols, such as ACME [RFC8555], can issue multiple
-      certificates, the ACME server can transparently provision
-      certificates from both the old and new issuer.
-
-   *  If the TLS software can automatically send each certificate to the
-      right relying party (as in Section 4.5.1.2 of [RFC9846] and
-      [I-D.ietf-tls-trust-anchor-ids]), the TLS software is now ready
-      for new relying parties while remaining compatible with older
-      ones.
-
-   However, deployments may be missing these capabilities today.  Many
-   Web servers today only deploy one certificate with one key.  Waiting
-   for services to upgrade will again delay transition timelines.
-
-   This document defines _embedded alternate issuers_, a limited
-   transitionary mechanism for these scenarios.  A single X.509
-   certificate, known as the _outer certificate_ and issued by the
-   _outer CA_, embeds one or more _alternate certificates_, each
-   certifying the same subject information but issued by an _alternate
-   CA_. An ACME server can then drive a transition as described above,
-   but embedding certificates for new relying parties inside the
-   certificate for older relying parties.
-
-   For a post-quantum transition, this means the opt-out certificate is
-   a combination where:
-
-   *  The outer certificate certifies a traditional subject key with a
-      traditional CA.
-
-   *  It has one or more alternate certificates that certify the same
-      traditional subject key, but with a post-quantum CA.
-
-   This mitigates the compatibility issue described in Section 1.1.
-
-   Embedded alternate issuers only apply when all certificates describe
-   the same subject information.  They are a temporary transitionary
-   tool until services can deploy multiple certificates directly.
-   Section 6.1 and Section 7.2 discuss this in more detail.
+   While the Web PKI is the primary motivator, this mechanism may be
+   appropriate for other PKIs with similar post-quantum migration
+   constraints, as well as other similarly-constrained issuer-side PKI
+   transitions.  In all cases, however, this is a temporary
+   transitionary tool until services can deploy multiple certificates
+   directly.  Section 6.1 discusses this in more detail.
 
 2.  Conventions and Definitions
 
@@ -273,6 +220,9 @@ Table of Contents
    Outer certificate:  A certificate that embeds one or more alternate
       certificates using the mechanism defined in this document.
 
+   Certification Authority (CA):  The (name, key) tuple representing a
+      certificate issuer.
+
    Outer CA:  The CA that issues the outer certificate.
 
    Alternate certificate:  One of the certificates embedded in the outer
@@ -280,6 +230,13 @@ Table of Contents
       information as the outer certificate, but via a different issuer.
 
    Alternate CA:  A CA that issues one of the alternate certificates.
+
+   Post-quantum opt-out certificate:  An end entity certificate with a
+      traditional subject key and post-quantum issuer.
+      [PQ-AUTH-ROADMAP] embeds post-quantum opt-out certificates as
+      alternate certificates in a fully traditional outer certificate.
+      Other applications might issue and deploy them independently,
+      without using this specification.
 
 3.  Overview
 
@@ -323,9 +280,9 @@ Table of Contents
 
        b.  The alternate CA appends an outer certificate binding
            extension to its TBSCertificate, containing all fields
-           removed from the initial TBSCertificate, above.  This
-           authenticates the removed fields to a relying party that only
-           trusts the alternate CA.
+           removed or modified from the initial TBSCertificate, above.
+           This authenticates the removed fields to a relying party that
+           only trusts the alternate CA.
 
        c.  The alternate CA signs its TBSCertificate to issue an
            alternate certificate.  This TBSCertificate MUST satisfy the
@@ -337,10 +294,9 @@ Table of Contents
            information for the relying party to reconstruct the
            alternate certificate.
 
-   3.  If the outer CA participates in Certificate Transparency (CT),
-       run the following steps.  These steps MAY run in parallel with
-       step 2.  If the outer CA does not participate in CT, skip these
-       steps.
+   3.  If the outer CA participates in CT, run the following steps.
+       These steps MAY run in parallel with step 2.  If the outer CA
+       does not participate in CT, skip these steps.
 
        a.  The outer CA signs a precertificate for its initial
            TBSCertificate, including the critical poison extension, as
@@ -403,7 +359,12 @@ Table of Contents
       Figure 1: A diagram of how the alternate and outer certificates
          are issued.  A is the outer CA, and B is an alternate CA.
 
-   Section 4 discusses this in more detail.
+   While these are two distinct CAs, their policies and certificate
+   issuance have to be sufficiently aligned to issue these closely
+   related certificates.  Often the two CAs will be operated by the same
+   entity.
+
+   Section 4 discusses certificate issuance in more detail.
 
 3.2.  Verifying Certificates
 
@@ -411,15 +372,19 @@ Table of Contents
    relying party, relying parties will attempt to validate one of
    several certificates:
 
-   *  Older relying parties that are not aware of this protocol will
-      ignore the unrecognized SCTs and validate the outer certificate as
-      usual.
+   *  Relying parties that are not aware of this protocol will ignore
+      the unrecognized SCT type of alternate_issuer_info and validate
+      the outer certificate as usual.  Section 6.2 discusses this
+      further.
 
-   *  Newer relying parties will reconstruct the alternate certificates
-      and use them as candidate target certificates when building
-      certification paths [RFC4158].  If a relying party finds some
-      valid certification path from some target certificate, outer or
-      alternate, it proceeds with that certification path.
+   *  Upgraded relying parties will reconstruct the alternate
+      certificates and use them as candidate target certificates when
+      building certification paths [RFC4158].  If a relying party finds
+      some valid certification path from some target certificate, outer
+      or alternate, it proceeds with that certification path.  This
+      specification does not impose a preference for whether outer or
+      alternate is used in a case where both have a valid certification
+      path.
 
    This allows the same certificate to serve both older relying parties
    that expect the outer CA, and newer relying parties that expect one
@@ -438,7 +403,7 @@ Table of Contents
    certificate to transmit them.  The outer certificate is also
    partially incorporated into the alternate certificate to mitigate a
    class of security risks in relying parties.  These are described in
-   more detail in Section 7.2.
+   more detail in Section 7.3.
 
    This means outer and alternate CAs are expected to coordinate their
    certificate profiles and issuance processes, as outlined in
@@ -452,10 +417,10 @@ Table of Contents
    The outer and alternate certificates MUST have the same validity,
    subject, and subjectPublicKeyInfo values.
 
-   The outer and alternate certificates' extensions lists MUST be
-   dividable into, in order, some number of _common extensions_, some
-   number of _issuer-specific extensions_, and a single _final
-   extension_. These MUST satisfy the following:
+   The outer and alternate certificates' extensions lists MUST each
+   consist of, in order, zero or more _common extensions_, zero or more
+   _issuer-specific extensions_, and a single _final extension_. These
+   MUST satisfy the following:
 
    *  The common extensions across all certificates MUST be equal and
       appear in the same order.
@@ -485,7 +450,7 @@ Table of Contents
       specific extensions by policy.  In particular, deployments SHOULD
       forbid extensions which would change the certificate's subject
       information in ways which would risk the issues described in
-      Section 7.2.  The following is a non-exhaustive list of extensions
+      Section 7.3.  The following is a non-exhaustive list of extensions
       which would be safe to permit as issuer-specific in most
       applications:
 
@@ -512,6 +477,12 @@ Table of Contents
       Section 4.3.  This authenticates most of the outer certificate
       from the alternate certificate.
 
+   The above constraints apply to the CA when issuing certificates.
+   They do not directly apply to relying parties.  Section 5.1 and
+   Section 5.2 define how relying parties reconstruct the alternate
+   certificate, which explicitly checks some requirements and implicitly
+   guarantees others.
+
 4.2.  Alternate Certificate Information
 
    Each alternate certificate is described as differences from the outer
@@ -519,7 +490,7 @@ Table of Contents
    AlternateIssuerInfo is defined as follows:
 
    AlternateIssuerInfo ::= SEQUENCE {
-       serialNumber         CertificateSerialNumber,
+       certSerialNumber     CertificateSerialNumber,
        signatureAlgorithm   AlgorithmIdentifier{SIGNATURE-ALGORITHM,
                                 {SignatureAlgorithms}},
        issuer               Name,
@@ -530,7 +501,7 @@ Table of Contents
 
    An AlternateIssuerInfo's fields are defined as follows:
 
-   *  serialNumber is the alternate certificate's serial number.
+   *  certSerialNumber is the alternate certificate's serial number.
 
    *  signatureAlgorithm is the alternate certificate's signature
       algorithm.  This value appears in both the TBSCertificate and
@@ -555,21 +526,30 @@ Table of Contents
    The AlternateIssuerInfos for each alternate certificate are embedded
    in the outer certificate.  Instead of a custom extension, this
    document embeds each AlternateIssuerInfo as a new type of SCT in the
-   outer certificate's id-ce-embeddedSCT-CTv1 extension, as defined in
-   Section 3.3 of [RFC6962].  This extension MUST be the final extension
-   in the outer certificate.  Section 6.2 discusses the motivation for
-   embedding as SCTs.
+   outer certificate's id-ce-embeddedSCT-CTv1 (OID
+   1.3.6.1.4.1.11129.2.4.2) extension.  This extension MUST be the final
+   extension in the outer certificate.  Section 6.4 discusses the
+   motivation for embedding the alternate certificates as SCTs.
 
-   Note: [RFC6962] was obsoleted by [RFC9162], but the two protocols are
-   incompatible.  This document uses some definitions from [RFC6962] for
-   compatibility with existing deployments.
+   The contents of this extension are defined in Section 3.3 of
+   [RFC6962], but the definition is replicated here for clarity.  The
+   extnValue OCTET STRING field itself contains a DER-encoded OCTET
+   STRING.  This OCTET STRING's contents are
+   SignedCertificateTimestampList defined using the TLS presentation
+   language below.  Note there are two layers of OCTET STRING encoding.
 
-   Each AlternateIssuerInfo is formatted as an SCT using the TransItem
-   (Section 4.5 of [RFC9162]) structure with a versioned_type of
+   opaque SerializedSCT<1..2^16-1>;
+
+   struct {
+       SerializedSCT sct_list<1..2^16-1>;
+   } SignedCertificateTimestampList;
+
+   Each AlternateIssuerInfo is formated as a TransItem structure
+   (Section 4.5 of [RFC9162]) with a versioned_type of
    alternate_issuer_info, defined below:
 
    enum {
-       alternate_issuer_info(TBD3), (0xFFFF)
+       alternate_issuer_info(0x3EA8), (0xFFFF)
    } VersionedTransType;
 
    struct {
@@ -580,18 +560,33 @@ Table of Contents
        } data;
    } TransItem;
 
+   The alternate_issuer_info codepoint refers to this particular version
+   of this specification.  If the specification changes in wire-
+   incompatible ways, we will change the codepoint in the document or
+   replace it with a TBD placeholder. (*RFC Editor's Note:* Please
+   remove this paragraph before publishing as an RFC.)
+
    The contents field contains the DER encoding of the
    AlternateIssuerInfo.
 
-   Note: This structure uses a two-byte version, while
-   SignedCertificateTimestamp (Section 3.2 of [RFC6962]) uses a one-byte
-   version.  The VersionedTransType type from [RFC9162] reserves
-   0x0000..0x00FF to avoid overlapping with SignedCertificateTimestamp's
-   v1(0) version value.  The above structure is defined using [RFC9162]
-   to preserve this property and to make use of the registry defined in
-   Section 10.2.3 of [RFC9162], but it is still used in place of a
-   SignedCertificateTimestamp and not the protocols defined in
-   [RFC9162].
+   The serialized TransItem is then placed in the
+   SignedCertificateTimestampList as an opaque SerializedSCT.  The
+   SignedCertificateTimestampList MAY contain other SCT constructions,
+   notably the SignedCertificateTimestamp structure defined in
+   Section 3.2 of [RFC6962] if the outer CA participates in CT.  Per
+   Section 6.2, relying parties are expected to ignore unrecognized SCT
+   versions.
+
+   Note: [RFC6962] was obsoleted by [RFC9162], but the two protocols use
+   separate extensions.  AlternateIssuerInfos are embedded in the
+   extension from [RFC6962] for compatibility with existing deployments.
+   They extend the structure from [RFC9162] to make use of the registry
+   defined in Section 10.2.3 of [RFC9162].  This can be embedded in the
+   extension from [RFC6962] because the two-byte VersionedTransType type
+   reserves 0x0000..0x00FF to avoid overlapping with
+   SignedCertificateTimestamp's one-byte v1(0) version value.
+   Allocating new values from VersionedTransType preserves this
+   separation.
 
 4.3.  Outer Certificate Binding
 
@@ -599,7 +594,7 @@ Table of Contents
    extension, defined below:
 
    OuterCertificateBinding ::= SEQUENCE {
-       serialNumber         CertificateSerialNumber,
+       certSerialNumber     CertificateSerialNumber,
        signatureAlgorithm   AlgorithmIdentifier{SIGNATURE-ALGORITHM,
                                {SignatureAlgorithms}},
        issuer               Name,
@@ -608,21 +603,28 @@ Table of Contents
    }
 
    id-pe-outerCertificateBinding OBJECT IDENTIFIER ::= {
-       iso(1) identified-organization(3) dod(6) internet(1) security(5)
-       mechanisms(5) pkix(7) pe(1) TBD2 }
+       iso(1) identified-organization(3) dod(6) internet(1)
+       private(4) enterprise(1) google(11129) googleSecurity(2)
+       certificateTransparency(4) 8 }
 
    ext-outerCertificateBinding EXTENSION ::= {
        SYNTAX OuterCertificateBinding
        IDENTIFIED BY id-pe-outerCertificateBinding
-       CRITICALITY FALSE
+       CRITICALITY {FALSE}
    }
+
+   The id-pe-outerCertificateBinding OID refers to this particular
+   version of this specification.  If the specification changes in wire-
+   incompatible ways, we will change the OID in the document or replace
+   it with a TBD placeholder. (*RFC Editor's Note:* Please remove this
+   paragraph before publishing as an RFC.)
 
    The OuterCertificateBinding structure is similar to the
    AlternateIssuerInfo, except that it does not contain a signatureValue
    field.  It describes the outer certificate, relative to the alternate
    certificate.
 
-   *  serialNumber is the outer certificate's serial number.
+   *  certSerialNumber is the outer certificate's serial number.
 
    *  signatureAlgorithm is the outer certificate's signature algorithm.
       This value appears in both the TBSCertificate and Certificate
@@ -648,36 +650,55 @@ Table of Contents
    MUST NOT contain any issuer-specific extensions forbidden by
    Section 4.1 or applicable policies.
 
-   This binding mitigates the security risks described in Section 7.2 by
+   This binding mitigates the security risks described in Section 7.3 by
    authenticating most of the replaced outer certificate by the
    alternate CA.
 
+   Note that the design of this mechanism precludes nested alternate
+   certificates since both the outer certificate's id-ce-embeddedSCT-
+   CTv1 extension, and the alternate certificate's id-pe-
+   outerCertificateBinding extension must be last, thereby precluding a
+   certificate from simultaneously being both an outer and alternate
+   certificate.  This does not preclude the alternate certificate from
+   embedding SCTs because [RFC6962] does not have an ordering
+   requirement.
+
 5.  Relying Parties
 
-   When verifying a certificate, a relying party checks if the outer
-   certificate's final extension is id-ce-embeddedSCT-CTv1.  If so, it
-   looks for SCTs formatted as in Section 4.2.1.  For each such SCT, it
-   decodes the AlternateIssuerInfo structure.
+   Relying parties process alternate certificates as an extension of
+   X.509 path building [RFC4158].
 
-   For each successfully-decoded AlternateIssuerInfo, the relying party
-   then reconstructs the alternate certificate as described in
-   Section 5.1.  If successful, the alternate certificate is used as a
-   candidate target certificate when building certification paths
-   [RFC4158].
+   While collecting candidate certification paths, a relying party
+   checks if the outer certificate's final extension is id-ce-
+   embeddedSCT-CTv1.  If so, it looks for SCTs formatted as in
+   Section 4.2.1.  For each such SCT, it decodes the AlternateIssuerInfo
+   structure.  For each successfully-decoded AlternateIssuerInfo, the
+   relying party then reconstructs the alternate certificate as
+   described in Section 5.1.
 
-   If certification path validation (Section 6 of [RFC5280]) succeeds
-   for any path ending at an alternate certificate, the relying party
-   proceeds with this certification path, even if it would otherwise
-   reject the outer certificate.
+   If successful, the alternate certificate is used as an alternate
+   target certificate.  The relying party then considers certification
+   paths that end at the alternate certificate.  If certification path
+   validation (Section 6 of [RFC5280]) succeeds for some path, the
+   relying party proceeds with this path, as if it had found a valid
+   path ending at the outer certificate.
+
+   Certification paths for outer and alternate certificates are
+   processed independently.  Relying parties MAY extract and consider
+   alternate certificates regardless of the trust, revocation, or expiry
+   status of the outer certificate.
 
    An outer certificate with many AlternateIssuerInfo structures can
    require more processing time in the relying party.  This is similar
    to path building itself [RFC4158], X.509 policy validation [RFC9618],
    certification path length, and other factors that contribute to X.509
    scaling.  Relying parties SHOULD limit the number of alternate
-   certificates they will consider.  For example, if the relying party
-   has a path building iteration limit, considering an alternate
-   certificate can contribute to that limit.
+   certificates in a single outer certificate they will process.  For
+   example, if the relying party has a path building iteration limit,
+   considering an alternate certificate can contribute to that limit.
+   An attacker can inject arbitrarily many AlternateIssuerInfo
+   structures into an unverified outer certificate, so this avoids a
+   denial of service vector.
 
 5.1.  Reconstructing the Alternate Certificate
 
@@ -701,8 +722,8 @@ Table of Contents
    2.   Make a copy of the outer certificate as a Certificate structure.
 
    3.   Replace the TBSCertificate's serialNumber field with the
-        AlternateIssuerInfo's serialNumber.  Let outerSerialNumber be
-        the replaced value.
+        AlternateIssuerInfo's certSerialNumber.  Let outerSerialNumber
+        be the replaced value.
 
    4.   Replace the Certificate's signatureAlgorithm field and the
         TBSCertificate's signature field with the AlternateIssuerInfo's
@@ -713,8 +734,10 @@ Table of Contents
         AlternateIssuerInfo's issuer.  Let outerIssuer be the replaced
         value.
 
-   6.   Remove the TBSCertificate's final extension, which will be id-
-        ce-embeddedSCT-CTv1.
+   6.   Remove the TBSCertificate's final extension.  The processing
+        steps in Section 5 ensure this extension has type id-ce-
+        embeddedSCT-CTv1 and contains the AlternateIssuerInfo, formatted
+        as described in Section 4.2.1.
 
    7.   Remove all but the first commonExtensionCount extensions in the
         TBSCertificate.  Let outerIssuerExtensions be the removed
@@ -730,7 +753,7 @@ Table of Contents
    10.  Append a non-critical outer certificate binding extension
         (Section 4.3) to the TBSCertificate such that:
 
-        *  serialNumber is outerSerialNumber.
+        *  certSerialNumber is outerSerialNumber.
 
         *  signatureAlgorithm is outerSignatureAlgorithm.
 
@@ -761,59 +784,176 @@ Table of Contents
    MAY skip this check for any extension that its path verifier does not
    recognize.  It also MAY skip this check if all subsequent access
    checks reliably inspect the correct certificate, as described in
-   Section 7.2.
+   Section 7.3.
+
+5.3.  Input Certificates and Validated Certificates
+
+   For this section, we define the input certificate to be the entire
+   certificate being processed (typically the outer certificate), and
+   the validated certificate to be the one for which the certification
+   path was checked, which may be the outer certificate or an alternate
+   certificate.  Note that the input certificate will always contain the
+   validated target certificate, but does not specify which one it is.
+   This section considers potential impacts of the input certificate and
+   the validated certificate being different.
+
+   In contexts that are defined based on the certificate that was sent
+   over the wire, the input certificate is used.  For example:
+
+   *  The TLS transcript hash (Section 4.1 of [RFC9846]) is computed
+      from the Certificate message and thus the bytes of the input
+      certificate.
+
+   *  The tls-server-end-point channel binding (Section 4 of [RFC5929])
+      is computed from the bytes of the input certificate.
+
+   In contexts that are defined based on the certificate that was
+   validated, notably access control checks, the validated certificate
+   SHOULD be used.  Section 7.3 discusses this case in more detail.
+
+   This distinction is a generalization of an existing distinction in
+   path-building X.509 applications.  The input list of certificates may
+   differ from the final certification path that was built.
+   Applications are already expected to separate these cases, but they
+   were not previously required to consider different target
+   certificates.
 
 6.  Deployment Considerations
 
 6.1.  Legacy Services
 
-   Embedded alternate issuers are a temporary transitionary mechanism
-   for deployments where some legacy services do not support multiple
+   This document defines a temporary transitionary mechanism for
+   deployments where some legacy services do not support multiple
    certificates.  Services that support multiple certificates directly
    SHOULD NOT use this mechanism.  Deployments are RECOMMENDED to
    enforce this in CAs and relying parties.
 
-   For example, in a post-quantum transition for TLS, embedded alternate
-   issuers are only applicable to unmodified legacy services that only
-   have traditional end-entity keys.  Once a service has a post-quantum
-   end-entity key, it can be assumed to be relatively up-to-date and
-   necessarily maintains separate end-entity keys for both legacy and
-   post-quantum relying parties.  Such a service would have no need for
-   embedded alternate issuers.  Accordingly, in a TLS deployment using
-   embedded alternate issuers for a post-quantum transition:
+   For example, in a post-quantum transition for TLS, this mechanism is
+   only applicable to unmodified legacy services that only have
+   traditional end entity keys.  Once a service has a post-quantum end
+   entity key, it can be assumed to be relatively up-to-date and
+   necessarily maintains separate end entity keys for both legacy and
+   post-quantum relying parties.  The service also necessarily has
+   sufficient certificate selection capabilities (Section 4.5.1.2 of
+   [RFC9846]) to select between its supported relying parties.  Such a
+   service would have no need for this document.  Accordingly, in a TLS
+   deployment using this mechanism for a post-quantum transition:
 
-   *  CAs SHOULD NOT issue embedded alternate issuers if the end-entity
-      key is post-quantum.
+   *  CAs SHOULD NOT embed alternate certificates if the end entity key
+      is post-quantum.
 
-   *  Relying parties SHOULD ignore embedded alternate issuers if the
-      end-entity key is post-quantum.
+   *  Relying parties SHOULD ignore alternate certificates if the end
+      entity key is post-quantum.
 
    This ensures that, when the post-quantum transition is completed,
-   there will be no embedded alternate issuers remaining and
-   implementations can remove the supporting logic.
+   services will no longer rely on this mechanism and implementations
+   can remove the supporting logic.
 
-   A given deployment SHOULD only deploy embedded alternate issuers
-   once, for only one transition.  After that transition has completed,
-   the deployment SHOULD have transitioned to a state where certificate
-   holders support multiple certificates.
+   A given deployment SHOULD only deploy this mechanism once, for only
+   one transition.  After that transition has completed, the deployment
+   SHOULD have transitioned to a state where certificate holders support
+   multiple certificates.
 
-6.2.  Certificate Transparency Log Sizes
+6.2.  Legacy Relying Parties
 
-   In deployments that use Certificate Transparency (CT) [RFC6962], a
-   direct post-quantum transition risks significantly increasing the
-   sizes of CT logs.  ([RFC6962] was obsoleted by [RFC9162], but the two
-   protocols are incompatible.  This document uses the definitions from
-   [RFC6962] for compatibility with existing deployments.)
+   The primary backwards compatibility goal of this specification is
+   that a relying party that is unaware of this specification will
+   process the outer certificate as if the alternate was not present.
+   This assumes that existing certificate parsers will ignore
+   unrecognized SCTs of type alternate_issuer_info and continue
+   processing the rest of the certificate as usual.
+
+   This is believed to be the behavior of all existing parsers, and is
+   supported by both [RFC6962] and [RFC9162]:
+
+   Section 3.3 of [RFC6962] says:
+
+      This encoding ensures that TLS clients can decode each SCT
+      individually (i.e., if there is a version upgrade, out-of-date
+      clients can still parse old SCTs while skipping over new SCTs
+      whose versions they don't understand).
+
+   Section 6.3 of [RFC9162] says:
+
+      This encoding ensures that TLS clients can decode each TransItem
+      individually (so, for example, if there is a version upgrade, out-
+      of-date clients can still parse old TransItem structures while
+      skipping over new TransItem structures whose versions they don't
+      understand).
+
+   A PKI deployment can verify broad compatibility by experimentally
+   deploying an AlternateIssuerInfo in some widely-accessed test
+   certificate.  For example, this test certificate could be served from
+   a background request on a widely-accessed webpage.  This
+   AlternateIssuerInfo MAY be a fixed placeholder value if no alternate
+   CA is yet available, provided the issuer field does not match the
+   name of a real CA.  Relying parties will ignore alternate
+   certificates issued by CAs they do not trust, so this placeholder
+   will not impact relying parties that implement this document.
+
+   Such experiments could miss more specialized non-compliant relying
+   parties that only talk to a few services.  Should such a relying
+   party exist, a PKI deployment can still use this mechanism if it
+   first prioritizes upgrading those services to support multiple
+   certificates directly.  This document is only needed for legacy,
+   single-certificate-only services.
+
+6.3.  Certificate Sizes
+
+   Embedding alternate certificates into an outer certificate increases
+   the overall certificate size.  In particular, embedding a post-
+   quantum opt-out certificate adds large post-quantum signatures to the
+   otherwise traditional outer certificate.
+
+   While Merkle Tree Certificates [I-D.ietf-plants-merkle-tree-certs]
+   aim to decrease post-quantum certificate sizes with landmark-relative
+   certificates, this optimization is not available here.  This
+   mechanism targets legacy, single-certificate-only services, so the
+   alternate certificate needs to be a standalone MTC for compatibility
+   with all supporting relying parties.  This means:
+
+   *  Legacy services connecting to post-quantum relying parties serve
+      standalone MTC certificates, when landmark-relative certificates
+      might have been possible.
+
+   *  Legacy services connecting to legacy relying parties serve extra
+      post-quantum signatures, when legacy relying parties ignores them
+      anyway.
+
+   This size increase could increase latency for those connections.
+   However, the impact is limited to legacy services.  Any given service
+   can mitigate the latency cost by upgrading to be fully post-quantum-
+   capable and multi-certificate-capable.  This gives optimal behavior
+   for the service:
+
+   *  Upgraded services connecting to post-quantum relying parties can
+      select between landmark-relative and standalone certificates.
+
+   *  Upgraded services connecting to legacy relying parties can serve
+      traditional certificates, with no extra certificates embedded.
+
+   A PKI can thus mitigate this size cost in two steps: First, upgrade
+   widely-accessed, faster-moving services to post-quantum.  Then,
+   deploy embedded post-quantum opt-out certificates to any remaining
+   services that have not yet upgraded.  The size costs will be limited
+   to those legacy services.  As legacy services then upgrade, they
+   simultaneously become quantum-resistant and decrease certificate
+   sizes.
+
+6.4.  Certificate Transparency Log Sizes
+
+   In deployments that use CT [RFC6962], a direct post-quantum
+   transition risks significantly increasing the sizes of CT logs.
    [IETF124-PLANTS] estimated an 8.3x size increase from migrating to
    ML-DSA-44.
 
    Merkle Tree Certificates [I-D.ietf-plants-merkle-tree-certs] provide
    a quantum-resistant transparency construction that avoids this size
-   increase.  However, when Merkle Tree Certificates are combined with
-   embedded alternate issuers, the resulting large AlternateIssuerInfo
-   structures will instead be logged with the outer certificate.  The
-   classical CT logs would increase in size during the transition to
-   Merkle Tree Certificates.
+   increase.  However, when post-quantum Merkle Tree Certificates are
+   embedded as alternate certificates, the resulting large
+   AlternateIssuerInfo structures will instead be logged with the outer
+   certificate.  The traditional CT logs would increase in size during
+   the transition to Merkle Tree Certificates.
 
    Section 4.2.1 partially mitigates this new increase by embedding
    AlternateIssuerInfo structures in SCTs.  When the outer certificate's
@@ -822,42 +962,158 @@ Table of Contents
 
    This is only a partial mitigation because the AlternateIssuerInfo
    will still be logged when the final certificate with embedded SCTs is
-   logged.  Deployments using embedded alternate issuers to transition
-   away from a CT-based PKI thus SHOULD permit CT logs to reject logging
-   of any certificates with embedded SCTs of type alternate_issuer_info.
-   This will not impact other embedded SCTs, which refer to logged
+   logged.  Deployments using this document to transition away from a
+   CT-based PKI thus SHOULD permit CT logs to reject logging of any
+   certificates with embedded SCTs of type alternate_issuer_info.  This
+   will not impact other embedded SCTs, which refer to logged
    precertificates rather than logged final certificates.
 
 7.  Security Considerations
 
-7.1.  Validation
+7.1.  Post-Quantum Transition
+
+   Section 1 discusses how this mechanism can be applied to
+   transitioning a PKI to post-quantum cryptography.  It targets a
+   transition state where:
+
+   *  Upgraded services serve true post-quantum certificates, with post-
+      quantum issuer and end entity key.
+
+   *  Legacy services serve post-quantum opt-out certificates, with
+      post-quantum issuer but traditional end entity key.
+
+   *  Upgraded relying parties accept either, by requiring post-quantum
+      issuers, but allowing traditional end entity keys.
+
+   Connections between upgraded relying parties and legacy services
+   remain quantum-vulnerable.  Until a legacy service upgrades and stops
+   being a legacy service, relying parties have no choice but to refuse
+   to connect to it or somehow support it in a quantum-vulnerable way.
+
+   However, despite remaining compatible with legacy services, this
+   transition state makes it possible to protect connections between
+   upgraded relying parties and upgraded services.
+
+7.1.1.  Security of Upgraded Services
+
+   To impersonate an upgraded service with a CRQC, an attacker must
+   forge or find some accepted certificate that covers the target
+   service but has a quantum-vulnerable end entity key.  That is, it
+   must forge or find a post-quantum opt-out certificate.  This is not
+   possible provided:
+
+   1.  Upgraded relying parties only accept post-quantum issuers, so
+       forging an unauthorized certificate is not possible.
+
+   2.  CAs trusted by upgraded relying parties only issue authorized
+       certificates.  This is the underlying assumption for all PKI
+       security.
+
+   3.  The target service has no active, authorized post-quantum opt-out
+       certificates.
+
+   A service MAY temporarily authorize both post-quantum and post-
+   quantum opt-out certificates if it is in the middle of this upgrade.
+   For example, it might have only upgraded some of its serving
+   instances.  However, it remains quantum-vulnerable in this state.  To
+   complete the transition, the service must:
+
+   *  No longer request or authorize post-quantum opt-out certificates
+      from post-quantum CAs
+
+   *  Either wait for all previous post-quantum opt-out certificates to
+      expire or revoke them
+
+   Upgraded services MAY continue to request traditional certificates
+   from traditional CAs.  This does not impact the security of upgraded
+   relying parties, who do not trust these CAs, and will typically be
+   necessary for compatibility with legacy relying parties, who _only_
+   trust these CAs.
+
+   In transparent PKIs, such as [RFC6962] and
+   [I-D.ietf-plants-merkle-tree-certs], monitors can detect services
+   with simultaneous post-quantum and post-quantum opt-out certificates.
+   This can be used to detect misconfigured services that have not
+   completed the upgrade.
+
+7.1.2.  Handling Legacy Services
+
+   The transition state described in Section 7.1 does not prevent
+   quantum-vulnerable connections.  Instead, it allows an application to
+   prioritize and upgrade to quantum-resistance on a per-service basis
+   instead of all at once.  In many applications, different services are
+   handled in different contexts and can be considered separately.  For
+   example:
+
+   *  In an application that connects to one service for one function
+      and a different service for a different function, different parts
+      of the application can be protected separately.
+
+   *  In an application that authenticates individual users with
+      certificates, one user's state can be protected without waiting
+      for every other user to upgrade.
+
+   *  In a web browser, different services represent different web
+      origins [RFC6454].  Browser state is isolated by the same-origin
+      policy, so distinct quantum-vulnerable and quantum-resistant web
+      origins can coexist in the same browsing session without the
+      quantum-resistant origin's state being vulnerable to the quantum-
+      vulnerable origin.
+
+   In some cases, applications can also choose to treat legacy services
+   differently, such as presenting the user with a warning or refusing
+   to use the connection for sensitive content.
+
+   Additionally, while a legacy trust anchor allows an attacker with a
+   CRQC to compromise one trust anchor key for the entire PKI, moving to
+   post-quantum opt-out certificates scopes the attacker to compromise
+   each legacy service's end entity key individually.  In both cases,
+   this compromise must occur during the lifetime of the key to be
+   useful, and end entity keys are typically much shorter-lived than
+   trust anchor keys.
+
+7.2.  Separate Certificates
 
    Although each alternate certificate is ultimately encoded relative to
    the outer certificate, the alternate CA's signature is on the
    reconstructed alternate TBSCertificate, so it is still considered to
-   have issued the reconstructed alternate certificate.  The alternate
-   TBSCertificate MUST satisfy the policies of the alternate CA,
-   including any domain validation.  Misissuance of an alternate
-   certificate remains misissuance.
+   have separately issued the reconstructed alternate certificate.  In
+   particular:
 
-7.2.  Certificate Mismatch
+   *  The alternate TBSCertificate MUST satisfy the policies of the
+      alternate CA, including any domain validation.  Misissuance of an
+      alternate certificate remains misissuance.
 
-   A relying party that implements this specification will sometimes
-   validate a certification path for an alternate certificate.  This
-   presents a security risk if other parts of the system check the
-   original target certificate instead.
+   *  Revocation of each certificate is independent.  Revoking the outer
+      certificate does not revoke the alternate certificates and vice
+      versa.
+
+   When relying parties evaluate candidate certification paths, they
+   likewise treat each possible target certificate separately.  If the
+   relying party accepts an alternate certificate, it does not verify
+   the outer certificate or even necessarily trust the outer CA.  In
+   particular, in the post-quantum transition, the outer CA is a
+   traditional CA, so its key could be compromised by a CRQC.
+
+7.3.  Certificate Mismatch
 
    Access checks in the relying party SHOULD act on the certification
-   path that was ultimately validated.  In support of this, APIs that
+   path that was ultimately validated, failing to do so can result in
+   access control bypass vulnerabilities.  In support of this, APIs that
    return the validated certification path SHOULD reflect the correct
    target certificate.
 
-   However, this breaks an application invariant: previously, the target
-   certificate would never change after path building.  An existing
-   application might assume this invariant and inspect the original
-   target certificate for some access check.  If the application's X.509
-   implementation is updated independently from the rest of the
-   application, the above measure might fail.
+   However, this breaks an application invariant.  Previously, the
+   target certificate would never change as a result of path building.
+   Which trust anchor it chains to and via which path might change, but
+   the end entity certificate would not.  An existing application might
+   assume this invariant and inspect the original target certificate for
+   some access check.  If the application's X.509 implementation is
+   updated independently from the rest of the application, it may
+   inadvertently use the wrong certificate, which could carry security
+   implications if the content of the alternate and outer certificate
+   differ.  In some cases, the X.509 implementation's APIs might not
+   even return the validated path, only a success or failure status.
 
    X.509 implementations MAY further mitigate the risk by limiting
    alternate certificate support to applications that opt in.  However,
@@ -881,18 +1137,20 @@ Table of Contents
    If a more general protocol were instead used in this document, path
    validation might, for example, authenticate an alternate
    certificate's public key, while the rest of the application acts on a
-   different, unchecked public key in the outer certificate.  This would
-   allow an attacker to bypass certificate-based authentication.  This
-   is not possible here because alternate certificates cannot replace
-   the subjectPublicKeyInfo field.
+   different, unverified public key in the outer certificate.  This
+   could allow an attacker to bypass certificate-based authentication.
+   However, alternate certificates cannot replace the
+   subjectPublicKeyInfo field in this document, so a public key mismatch
+   is not possible.
 
    X.509 extensions complicate this mitigation.  X.509 does not
-   distinguish between subject and issuer extensions, and a relying
-   party cannot classify unrecognized extension types.  If the relying
-   party rejects unknown issuer-specific extensions, it is not possible
-   to define new such extensions.  However, if it accepts unknown
-   extensions, it could allow an extension that downstream components
-   depend on.
+   structurally distinguish between subject and issuer extensions, in a
+   way that would allow a relying party to classify unrecognized
+   extension types.  If the relying party rejects unknown issuer-
+   specific extensions, it is not possible to define new such
+   extensions.  However, if it accepts unknown extensions, it could
+   allow an extension that downstream components depend on being the
+   same between the alternate and outer certificate.
 
    Instead, the outer certificate binding extension mitigates this risk
    more generally.  Except for id-ce-embeddedSCT-CTv1, extensions
@@ -904,17 +1162,21 @@ Table of Contents
    itself from enabling an attack.  CAs are expected to not sign unknown
    extensions, so this does not conflict with extensibility.
 
-   However, there are some cases where the relying party constrains the
-   CA.  If the alternate CA were under, say, a name constraint
-   (Section 4.2.1.10 of [RFC5280]), the relying party could not rely on
-   the alternate CA alone to mitigate subjectAltName mismatches.  If the
-   alternate certificate contained a permitted subjectAltName, while the
-   outer certificate contained an excluded one, a mismatch could bypass
-   the name constraint.  Section 5.2 recommends that the relying party
-   check replaced extensions in a more limited way.  Though the relying
-   party might not recognize all extensions, its path validator
-   necessarily recognizes all extensions that it incorporates into path
-   validation.
+   Ultimately, the alternate CA is responsible for ensuring that any
+   extensions removed or modified will not cause interoperability or
+   security problems among the target relying party base.
+
+   However, there are some cases where this is complicated by relying-
+   party-imposed constraints on the CA.  If the alternate CA were under,
+   say, a name constraint (Section 4.2.1.10 of [RFC5280]), the relying
+   party could not rely on the alternate CA alone to mitigate
+   subjectAltName mismatches.  If the alternate certificate contained a
+   permitted subjectAltName, while the outer certificate contained an
+   excluded one, a mismatch could bypass the name constraint.
+   Section 5.2 recommends that the relying party check replaced
+   extensions in a more limited way.  Though the relying party might not
+   recognize all extensions, its path validator necessarily recognizes
+   all extensions that it incorporates into path validation.
 
 8.  IANA Considerations
 
@@ -931,31 +1193,25 @@ Table of Contents
 
                                   Table 1
 
-8.2.  PKIX Certificate Extension
-
-   IANA is requested to add the following entry in the "SMI Security for
-   PKIX Certificate Extension" registry [RFC7299]:
-
-         +=========+===============================+============+
-         | Decimal | Description                   | References |
-         +=========+===============================+============+
-         | TBD2    | id-pe-outerCertificateBinding | [this-RFC] |
-         +---------+-------------------------------+------------+
-
-                                 Table 2
-
-8.3.  Versioned Transparency Item Types
+8.2.  Versioned Transparency Item Types
 
    IANA is requested to add the following entry in the
    "VersionedTransTypes" registry [RFC9162]:
 
-              +=======+=======================+============+
-              | Value | Type and Version      | Reference  |
-              +=======+=======================+============+
-              | TBD3  | alternate_issuer_info | [this-RFC] |
-              +-------+-----------------------+------------+
+              +========+=======================+============+
+              | Value  | Type and Version      | Reference  |
+              +========+=======================+============+
+              | 0x3EA8 | alternate_issuer_info | [this-RFC] |
+              +--------+-----------------------+------------+
 
-                                 Table 3
+                                  Table 2
+
+   The value is used for initial deployment.  It's requested that IANA
+   use this value for assignment.  The value refers to this particular
+   version of this specification.  If the specification changes in wire-
+   incompatible ways, we will change the codepoint in the document or
+   replace it with a TBD placeholder. (*RFC Editor's Note:* Please
+   remove this paragraph before publishing as an RFC.)
 
 9.  References
 
@@ -1001,11 +1257,6 @@ Table of Contents
 
 9.2.  Informative References
 
-   [FIPS204]  "Module-lattice-based digital signature standard",
-              National Institute of Standards and Technology (U.S.),
-              DOI 10.6028/nist.fips.204, August 2024,
-              <https://doi.org/10.6028/nist.fips.204>.
-
    [I-D.bonnell-lamps-chameleon-certs]
               Bonnell, C., Gray, J., Hook, D., Okubo, T., and M.
               Ounsworth, "A Mechanism for Encoding Differences in Paired
@@ -1018,24 +1269,17 @@ Table of Contents
               Okubo, T., Bonnell, C., Gray, J., Ounsworth, M., and J.
               Mandel, "A Mechanism for X.509 Certificate Discovery",
               Work in Progress, Internet-Draft, draft-ietf-lamps-
-              certdiscovery-04, 29 October 2026,
+              certdiscovery-06, 2 November 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-lamps-
-              certdiscovery-04>.
+              certdiscovery-06>.
 
    [I-D.ietf-plants-merkle-tree-certs]
               Benjamin, D., O'Brien, D., Westerbaan, B., Valenta, L.,
               and F. Valsorda, "Merkle Tree Certificates", Work in
               Progress, Internet-Draft, draft-ietf-plants-merkle-tree-
-              certs-07, 7 October 2026,
+              certs-09, 2 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-plants-
-              merkle-tree-certs-07>.
-
-   [I-D.ietf-tls-trust-anchor-ids]
-              Beck, B., Benjamin, D., O'Brien, D., and K. Nekritz, "TLS
-              Trust Anchor Identifiers", Work in Progress, Internet-
-              Draft, draft-ietf-tls-trust-anchor-ids-06, 30 September
-              2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
-              tls-trust-anchor-ids-06>.
+              merkle-tree-certs-09>.
 
    [IETF124-PLANTS]
               Benjamin, D., "PLANTS BoF: Solution Space and Dispatched
@@ -1068,14 +1312,17 @@ Table of Contents
               DOI 10.17487/RFC4158, September 2005,
               <https://www.rfc-editor.org/rfc/rfc4158>.
 
+   [RFC5929]  Altman, J., Williams, N., and L. Zhu, "Channel Bindings
+              for TLS", RFC 5929, DOI 10.17487/RFC5929, July 2010,
+              <https://www.rfc-editor.org/rfc/rfc5929>.
+
+   [RFC6454]  Barth, A., "The Web Origin Concept", RFC 6454,
+              DOI 10.17487/RFC6454, December 2011,
+              <https://www.rfc-editor.org/rfc/rfc6454>.
+
    [RFC7299]  Housley, R., "Object Identifier Registry for the PKIX
               Working Group", RFC 7299, DOI 10.17487/RFC7299, July 2014,
               <https://www.rfc-editor.org/rfc/rfc7299>.
-
-   [RFC8555]  Barnes, R., Hoffman-Andrews, J., McCarney, D., and J.
-              Kasten, "Automatic Certificate Management Environment
-              (ACME)", RFC 8555, DOI 10.17487/RFC8555, March 2019,
-              <https://www.rfc-editor.org/rfc/rfc8555>.
 
    [RFC9618]  Benjamin, D., "Updates to X.509 Policy Validation",
               RFC 9618, DOI 10.17487/RFC9618, August 2024,
@@ -1117,7 +1364,7 @@ Appendix A.  ASN.1 Module
    ;
 
    AlternateIssuerInfo ::= SEQUENCE {
-       serialNumber         CertificateSerialNumber,
+       certSerialNumber     CertificateSerialNumber,
        signatureAlgorithm   AlgorithmIdentifier{SIGNATURE-ALGORITHM,
                                 {SignatureAlgorithms}},
        issuer               Name,
@@ -1127,7 +1374,7 @@ Appendix A.  ASN.1 Module
    }
 
    OuterCertificateBinding ::= SEQUENCE {
-       serialNumber         CertificateSerialNumber,
+       certSerialNumber     CertificateSerialNumber,
        signatureAlgorithm   AlgorithmIdentifier{SIGNATURE-ALGORITHM,
                                {SignatureAlgorithms}},
        issuer               Name,
@@ -1136,13 +1383,14 @@ Appendix A.  ASN.1 Module
    }
 
    id-pe-outerCertificateBinding OBJECT IDENTIFIER ::= {
-       iso(1) identified-organization(3) dod(6) internet(1) security(5)
-       mechanisms(5) pkix(7) pe(1) TBD2 }
+       iso(1) identified-organization(3) dod(6) internet(1)
+       private(4) enterprise(1) google(11129) googleSecurity(2)
+       certificateTransparency(4) 8 }
 
    ext-outerCertificateBinding EXTENSION ::= {
        SYNTAX OuterCertificateBinding
        IDENTIFIED BY id-pe-outerCertificateBinding
-       CRITICALITY FALSE
+       CRITICALITY {FALSE}
    }
 
    END
@@ -1154,8 +1402,8 @@ Acknowledgments
    represent related certificates.  While this document is intentionally
    more specialized, it has benefited significantly from their work.
 
-   Thanks also to Bob Beck for reviewing the document and providing
-   feedback.
+   Thanks also to Bob Beck, Panos Kampanakis, and Michael Richardson for
+   reviewing the document and providing feedback.
 
 Authors' Addresses
 
