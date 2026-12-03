@@ -330,7 +330,7 @@ Each AlternateIssuerInfo is formated as a TransItem structure ({{Section 4.5 of 
 
 ~~~ tls-presentation
 enum {
-    alternate_issuer_info(TBD3), (0xFFFF)
+    alternate_issuer_info(0x3EA8), (0xFFFF)
 } VersionedTransType;
 
 struct {
@@ -341,6 +341,8 @@ struct {
     } data;
 } TransItem;
 ~~~
+
+The `alternate_issuer_info` codepoint refers to this particular version of this specification. If the specification changes in wire-incompatible ways, we will change the codepoint in the document or replace it with a TBD placeholder. (**RFC Editor's Note:** Please remove this paragraph before publishing as an RFC.)
 
 The `contents` field contains the DER encoding of the AlternateIssuerInfo.
 
@@ -363,8 +365,9 @@ OuterCertificateBinding ::= SEQUENCE {
 }
 
 id-pe-outerCertificateBinding OBJECT IDENTIFIER ::= {
-    iso(1) identified-organization(3) dod(6) internet(1) security(5)
-    mechanisms(5) pkix(7) pe(1) TBD2 }
+    iso(1) identified-organization(3) dod(6) internet(1)
+    private(4) enterprise(1) google(11129) googleSecurity(2)
+    certificateTransparency(4) 8 }
 
 ext-outerCertificateBinding EXTENSION ::= {
     SYNTAX OuterCertificateBinding
@@ -372,6 +375,8 @@ ext-outerCertificateBinding EXTENSION ::= {
     CRITICALITY {FALSE}
 }
 ~~~
+
+The `id-pe-outerCertificateBinding` OID refers to this particular version of this specification. If the specification changes in wire-incompatible ways, we will change the OID in the document or replace it with a TBD placeholder. (**RFC Editor's Note:** Please remove this paragraph before publishing as an RFC.)
 
 The OuterCertificateBinding structure is similar to the AlternateIssuerInfo, except that it does not contain a `signatureValue` field. It describes the outer certificate, relative to the alternate certificate.
 
@@ -612,21 +617,15 @@ IANA is requested to add the following entry in the "SMI Security for PKIX Modul
 |---------|--------------------------------------|------------|
 | TBD1    | id-mod-embeddedAlternateIssuers-2026 | [this-RFC] |
 
-## PKIX Certificate Extension
-
-IANA is requested to add the following entry in the "SMI Security for PKIX Certificate Extension" registry {{?RFC7299}}:
-
-| Decimal | Description                   | References |
-|---------|-------------------------------|------------|
-| TBD2    | id-pe-outerCertificateBinding | [this-RFC] |
-
 ## Versioned Transparency Item Types
 
 IANA is requested to add the following entry in the "VersionedTransTypes" registry {{?RFC9162}}:
 
-| Value | Type and Version      | Reference  |
-|-------|-----------------------|------------|
-| TBD3  | alternate_issuer_info | [this-RFC] |
+| Value  | Type and Version      | Reference  |
+|--------|-----------------------|------------|
+| 0x3EA8 | alternate_issuer_info | [this-RFC] |
+
+The value is used for initial deployment. It's requested that IANA use this value for assignment. The value refers to this particular version of this specification. If the specification changes in wire-incompatible ways, we will change the codepoint in the document or replace it with a TBD placeholder. (**RFC Editor's Note:** Please remove this paragraph before publishing as an RFC.)
 
 --- back
 
@@ -686,8 +685,9 @@ OuterCertificateBinding ::= SEQUENCE {
 }
 
 id-pe-outerCertificateBinding OBJECT IDENTIFIER ::= {
-    iso(1) identified-organization(3) dod(6) internet(1) security(5)
-    mechanisms(5) pkix(7) pe(1) TBD2 }
+    iso(1) identified-organization(3) dod(6) internet(1)
+    private(4) enterprise(1) google(11129) googleSecurity(2)
+    certificateTransparency(4) 8 }
 
 ext-outerCertificateBinding EXTENSION ::= {
     SYNTAX OuterCertificateBinding

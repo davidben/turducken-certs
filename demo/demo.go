@@ -15,15 +15,12 @@ import (
 )
 
 const (
-	// Placeholder value, to match https://github.com/IETF-Hackathon/pqc-certificates/blob/master/providers/carl-redhound/turducken_pkits_ml_dsa_65.zip
-	embeddedAlternateIssuersSCTVersion = 0xe000
+	embeddedAlternateIssuersSCTVersion = 0x3ea8
 )
 
 var (
-	oidEmbeddedSCTV1 = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 11129, 2, 4, 2}
-	// Just a placeholder for now, to match https://github.com/IETF-Hackathon/pqc-certificates/blob/master/providers/carl-redhound/turducken_pkits_ml_dsa_65.zip
-	// Don't *actually* deploy this.
-	oidOuterCertificateBinding = asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 1, 99}
+	oidEmbeddedSCTV1           = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 11129, 2, 4, 2}
+	oidOuterCertificateBinding = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 11129, 2, 4, 8}
 
 	tagVersion    = cbasn1.Tag(0).Constructed().ContextSpecific()
 	tagExtensions = cbasn1.Tag(3).Constructed().ContextSpecific()
