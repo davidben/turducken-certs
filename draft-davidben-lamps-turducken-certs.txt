@@ -5,12 +5,12 @@
 Limited Additional Mechanisms for PKIX and SMIME             D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              C. Bonnell
-Expires: 30 May 2027                           TurboLight Solutions, LLC
+Expires: 6 June 2027                           TurboLight Solutions, LLC
                                                                  J. Gray
                                                                  Entrust
                                                             M. Ounsworth
                                                           Cryptic Forest
-                                                        26 November 2026
+                                                         3 December 2026
 
 
                  Embedded Alternate Issuer Certificates
@@ -61,7 +61,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 30 May 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -107,8 +107,7 @@ Table of Contents
      7.3.  Certificate Mismatch
    8.  IANA Considerations
      8.1.  PKIX Module Identifier
-     8.2.  PKIX Certificate Extension
-     8.3.  Versioned Transparency Item Types
+     8.2.  Versioned Transparency Item Types
    9.  References
      9.1.  Normative References
      9.2.  Informative References
@@ -550,7 +549,7 @@ Table of Contents
    alternate_issuer_info, defined below:
 
    enum {
-       alternate_issuer_info(TBD3), (0xFFFF)
+       alternate_issuer_info(0x3EA8), (0xFFFF)
    } VersionedTransType;
 
    struct {
@@ -560,6 +559,12 @@ Table of Contents
                opaque contents<1..2^16-1>;
        } data;
    } TransItem;
+
+   The alternate_issuer_info codepoint refers to this particular version
+   of this specification.  If the specification changes in wire-
+   incompatible ways, we will change the codepoint in the document or
+   replace it with a TBD placeholder. (*RFC Editor's Note:* Please
+   remove this paragraph before publishing as an RFC.)
 
    The contents field contains the DER encoding of the
    AlternateIssuerInfo.
@@ -598,14 +603,21 @@ Table of Contents
    }
 
    id-pe-outerCertificateBinding OBJECT IDENTIFIER ::= {
-       iso(1) identified-organization(3) dod(6) internet(1) security(5)
-       mechanisms(5) pkix(7) pe(1) TBD2 }
+       iso(1) identified-organization(3) dod(6) internet(1)
+       private(4) enterprise(1) google(11129) googleSecurity(2)
+       certificateTransparency(4) 8 }
 
    ext-outerCertificateBinding EXTENSION ::= {
        SYNTAX OuterCertificateBinding
        IDENTIFIED BY id-pe-outerCertificateBinding
        CRITICALITY {FALSE}
    }
+
+   The id-pe-outerCertificateBinding OID refers to this particular
+   version of this specification.  If the specification changes in wire-
+   incompatible ways, we will change the OID in the document or replace
+   it with a TBD placeholder. (*RFC Editor's Note:* Please remove this
+   paragraph before publishing as an RFC.)
 
    The OuterCertificateBinding structure is similar to the
    AlternateIssuerInfo, except that it does not contain a signatureValue
@@ -1181,31 +1193,25 @@ Table of Contents
 
                                   Table 1
 
-8.2.  PKIX Certificate Extension
-
-   IANA is requested to add the following entry in the "SMI Security for
-   PKIX Certificate Extension" registry [RFC7299]:
-
-         +=========+===============================+============+
-         | Decimal | Description                   | References |
-         +=========+===============================+============+
-         | TBD2    | id-pe-outerCertificateBinding | [this-RFC] |
-         +---------+-------------------------------+------------+
-
-                                 Table 2
-
-8.3.  Versioned Transparency Item Types
+8.2.  Versioned Transparency Item Types
 
    IANA is requested to add the following entry in the
    "VersionedTransTypes" registry [RFC9162]:
 
-              +=======+=======================+============+
-              | Value | Type and Version      | Reference  |
-              +=======+=======================+============+
-              | TBD3  | alternate_issuer_info | [this-RFC] |
-              +-------+-----------------------+------------+
+              +========+=======================+============+
+              | Value  | Type and Version      | Reference  |
+              +========+=======================+============+
+              | 0x3EA8 | alternate_issuer_info | [this-RFC] |
+              +--------+-----------------------+------------+
 
-                                 Table 3
+                                  Table 2
+
+   The value is used for initial deployment.  It's requested that IANA
+   use this value for assignment.  The value refers to this particular
+   version of this specification.  If the specification changes in wire-
+   incompatible ways, we will change the codepoint in the document or
+   replace it with a TBD placeholder. (*RFC Editor's Note:* Please
+   remove this paragraph before publishing as an RFC.)
 
 9.  References
 
@@ -1271,9 +1277,9 @@ Table of Contents
               Benjamin, D., O'Brien, D., Westerbaan, B., Valenta, L.,
               and F. Valsorda, "Merkle Tree Certificates", Work in
               Progress, Internet-Draft, draft-ietf-plants-merkle-tree-
-              certs-08, 1 November 2026,
+              certs-09, 2 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-plants-
-              merkle-tree-certs-08>.
+              merkle-tree-certs-09>.
 
    [IETF124-PLANTS]
               Benjamin, D., "PLANTS BoF: Solution Space and Dispatched
@@ -1377,8 +1383,9 @@ Appendix A.  ASN.1 Module
    }
 
    id-pe-outerCertificateBinding OBJECT IDENTIFIER ::= {
-       iso(1) identified-organization(3) dod(6) internet(1) security(5)
-       mechanisms(5) pkix(7) pe(1) TBD2 }
+       iso(1) identified-organization(3) dod(6) internet(1)
+       private(4) enterprise(1) google(11129) googleSecurity(2)
+       certificateTransparency(4) 8 }
 
    ext-outerCertificateBinding EXTENSION ::= {
        SYNTAX OuterCertificateBinding

@@ -1043,11 +1043,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">Embedded Alternate Issuer Certificates</td>
-<td class="right">November 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Benjamin, et al.</td>
-<td class="center">Expires 30 May 2027</td>
+<td class="center">Expires 6 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1060,12 +1060,12 @@ svg {
 <dd class="internet-draft">draft-davidben-lamps-turducken-certs-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-26" class="published">26 November 2026</time>
+<time datetime="2026-12-03" class="published">3 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-30">30 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-06">6 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1127,7 +1127,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 30 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 6 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1257,10 +1257,7 @@ svg {
                 <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-pkix-module-identifier" class="internal xref">PKIX Module Identifier</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
-                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-pkix-certificate-extension" class="internal xref">PKIX Certificate Extension</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.3">
-                <p id="section-toc.1-1.8.2.3.1"><a href="#section-8.3" class="auto internal xref">8.3</a>.  <a href="#name-versioned-transparency-item" class="internal xref">Versioned Transparency Item Types</a></p>
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-versioned-transparency-item" class="internal xref">Versioned Transparency Item Types</a></p>
 </li>
             </ul>
 </li>
@@ -1742,7 +1739,7 @@ struct {
 <div class="lang-tls-presentation sourcecode" id="section-4.2.1-5">
 <pre>
 enum {
-    alternate_issuer_info(TBD3), (0xFFFF)
+    alternate_issuer_info(0x3EA8), (0xFFFF)
 } VersionedTransType;
 
 struct {
@@ -1754,9 +1751,10 @@ struct {
 } TransItem;
 </pre><a href="#section-4.2.1-5" class="pilcrow">¶</a>
 </div>
-<p id="section-4.2.1-6">The <code>contents</code> field contains the DER encoding of the AlternateIssuerInfo.<a href="#section-4.2.1-6" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-7">The serialized TransItem is then placed in the SignedCertificateTimestampList as an opaque SerializedSCT. The SignedCertificateTimestampList <span class="bcp14">MAY</span> contain other SCT constructions, notably the SignedCertificateTimestamp structure defined in <span><a href="https://rfc-editor.org/rfc/rfc6962#section-3.2" class="relref">Section 3.2</a> of [<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> if the outer CA participates in CT. Per <a href="#legacy-relying-parties" class="auto internal xref">Section 6.2</a>, relying parties are expected to ignore unrecognized SCT versions.<a href="#section-4.2.1-7" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-8">Note: <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> was obsoleted by <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>, but the two protocols use separate extensions. AlternateIssuerInfos are embedded in the extension from <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> for compatibility with existing deployments. They extend the structure from <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span> to make use of the registry defined in <span><a href="https://rfc-editor.org/rfc/rfc9162#section-10.2.3" class="relref">Section 10.2.3</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>. This can be embedded in the extension from <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> because the two-byte VersionedTransType type reserves 0x0000..0x00FF to avoid overlapping with SignedCertificateTimestamp's one-byte <code>v1(0)</code> version value. Allocating new values from VersionedTransType preserves this separation.<a href="#section-4.2.1-8" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-6">The <code>alternate_issuer_info</code> codepoint refers to this particular version of this specification. If the specification changes in wire-incompatible ways, we will change the codepoint in the document or replace it with a TBD placeholder. (<strong>RFC Editor's Note:</strong> Please remove this paragraph before publishing as an RFC.)<a href="#section-4.2.1-6" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-7">The <code>contents</code> field contains the DER encoding of the AlternateIssuerInfo.<a href="#section-4.2.1-7" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-8">The serialized TransItem is then placed in the SignedCertificateTimestampList as an opaque SerializedSCT. The SignedCertificateTimestampList <span class="bcp14">MAY</span> contain other SCT constructions, notably the SignedCertificateTimestamp structure defined in <span><a href="https://rfc-editor.org/rfc/rfc6962#section-3.2" class="relref">Section 3.2</a> of [<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> if the outer CA participates in CT. Per <a href="#legacy-relying-parties" class="auto internal xref">Section 6.2</a>, relying parties are expected to ignore unrecognized SCT versions.<a href="#section-4.2.1-8" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-9">Note: <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> was obsoleted by <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>, but the two protocols use separate extensions. AlternateIssuerInfos are embedded in the extension from <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> for compatibility with existing deployments. They extend the structure from <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span> to make use of the registry defined in <span><a href="https://rfc-editor.org/rfc/rfc9162#section-10.2.3" class="relref">Section 10.2.3</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>. This can be embedded in the extension from <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> because the two-byte VersionedTransType type reserves 0x0000..0x00FF to avoid overlapping with SignedCertificateTimestamp's one-byte <code>v1(0)</code> version value. Allocating new values from VersionedTransType preserves this separation.<a href="#section-4.2.1-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1779,8 +1777,9 @@ OuterCertificateBinding ::= SEQUENCE {
 }
 
 id-pe-outerCertificateBinding OBJECT IDENTIFIER ::= {
-    iso(1) identified-organization(3) dod(6) internet(1) security(5)
-    mechanisms(5) pkix(7) pe(1) TBD2 }
+    iso(1) identified-organization(3) dod(6) internet(1)
+    private(4) enterprise(1) google(11129) googleSecurity(2)
+    certificateTransparency(4) 8 }
 
 ext-outerCertificateBinding EXTENSION ::= {
     SYNTAX OuterCertificateBinding
@@ -1789,27 +1788,28 @@ ext-outerCertificateBinding EXTENSION ::= {
 }
 </pre><a href="#section-4.3-2" class="pilcrow">¶</a>
 </div>
-<p id="section-4.3-3">The OuterCertificateBinding structure is similar to the AlternateIssuerInfo, except that it does not contain a <code>signatureValue</code> field. It describes the outer certificate, relative to the alternate certificate.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">The <code>id-pe-outerCertificateBinding</code> OID refers to this particular version of this specification. If the specification changes in wire-incompatible ways, we will change the OID in the document or replace it with a TBD placeholder. (<strong>RFC Editor's Note:</strong> Please remove this paragraph before publishing as an RFC.)<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">The OuterCertificateBinding structure is similar to the AlternateIssuerInfo, except that it does not contain a <code>signatureValue</code> field. It describes the outer certificate, relative to the alternate certificate.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.3-4.1">
-            <p id="section-4.3-4.1.1"><code>certSerialNumber</code> is the outer certificate's serial number.<a href="#section-4.3-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.3-5.1">
+            <p id="section-4.3-5.1.1"><code>certSerialNumber</code> is the outer certificate's serial number.<a href="#section-4.3-5.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.3-4.2">
-            <p id="section-4.3-4.2.1"><code>signatureAlgorithm</code> is the outer certificate's signature algorithm. This value appears in both the TBSCertificate and Certificate structures.<a href="#section-4.3-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.3-5.2">
+            <p id="section-4.3-5.2.1"><code>signatureAlgorithm</code> is the outer certificate's signature algorithm. This value appears in both the TBSCertificate and Certificate structures.<a href="#section-4.3-5.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.3-4.3">
-            <p id="section-4.3-4.3.1"><code>issuer</code> is the outer certificate's issuer name.<a href="#section-4.3-4.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.3-5.3">
+            <p id="section-4.3-5.3.1"><code>issuer</code> is the outer certificate's issuer name.<a href="#section-4.3-5.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.3-4.4">
-            <p id="section-4.3-4.4.1"><code>commonExtensionCount</code> is the number of common extensions, as defined in <a href="#certificate-constraints" class="auto internal xref">Section 4.1</a>. This value <span class="bcp14">MUST</span> be strictly less than the number of extensions in the alternate certificate, to exclude the outer certificate binding extension itself.<a href="#section-4.3-4.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.3-5.4">
+            <p id="section-4.3-5.4.1"><code>commonExtensionCount</code> is the number of common extensions, as defined in <a href="#certificate-constraints" class="auto internal xref">Section 4.1</a>. This value <span class="bcp14">MUST</span> be strictly less than the number of extensions in the alternate certificate, to exclude the outer certificate binding extension itself.<a href="#section-4.3-5.4.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.3-4.5">
-            <p id="section-4.3-4.5.1"><code>issuerExtensions</code> is the outer certificate's issuer-specific extensions, as defined in <a href="#certificate-constraints" class="auto internal xref">Section 4.1</a>.<a href="#section-4.3-4.5.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.3-5.5">
+            <p id="section-4.3-5.5.1"><code>issuerExtensions</code> is the outer certificate's issuer-specific extensions, as defined in <a href="#certificate-constraints" class="auto internal xref">Section 4.1</a>.<a href="#section-4.3-5.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-4.3-5">The outer certificate binding extension <span class="bcp14">MUST</span> be the final extension in the alternate certificate and <span class="bcp14">MUST</span> be non-critical. It contains enough information to reconstruct the outer CA's initial TBSCertificate (see <a href="#issuing-certificates" class="auto internal xref">Section 3.1</a>). CAs <span class="bcp14">MUST NOT</span> issue an outer certificate binding extension if this reconstructed TBSCertificate violates the constraints in <a href="#certificate-constraints" class="auto internal xref">Section 4.1</a>, or is otherwise inconsistent with applicable policies. In particular, the <code>issuerExtensions</code> field <span class="bcp14">MUST NOT</span> contain any issuer-specific extensions forbidden by <a href="#certificate-constraints" class="auto internal xref">Section 4.1</a> or applicable policies.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
-<p id="section-4.3-6">This binding mitigates the security risks described in <a href="#certificate-mismatch" class="auto internal xref">Section 7.3</a> by authenticating most of the replaced outer certificate by the alternate CA.<a href="#section-4.3-6" class="pilcrow">¶</a></p>
-<p id="section-4.3-7">Note that the design of this mechanism precludes nested alternate certificates since both the outer certificate's <code>id-ce-embeddedSCT-CTv1</code> extension, and the alternate certificate's <code>id-pe-outerCertificateBinding</code> extension must be last, thereby precluding a certificate from simultaneously being both an outer and alternate certificate. This does not preclude the alternate certificate from embedding SCTs because <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> does not have an ordering requirement.<a href="#section-4.3-7" class="pilcrow">¶</a></p>
+<p id="section-4.3-6">The outer certificate binding extension <span class="bcp14">MUST</span> be the final extension in the alternate certificate and <span class="bcp14">MUST</span> be non-critical. It contains enough information to reconstruct the outer CA's initial TBSCertificate (see <a href="#issuing-certificates" class="auto internal xref">Section 3.1</a>). CAs <span class="bcp14">MUST NOT</span> issue an outer certificate binding extension if this reconstructed TBSCertificate violates the constraints in <a href="#certificate-constraints" class="auto internal xref">Section 4.1</a>, or is otherwise inconsistent with applicable policies. In particular, the <code>issuerExtensions</code> field <span class="bcp14">MUST NOT</span> contain any issuer-specific extensions forbidden by <a href="#certificate-constraints" class="auto internal xref">Section 4.1</a> or applicable policies.<a href="#section-4.3-6" class="pilcrow">¶</a></p>
+<p id="section-4.3-7">This binding mitigates the security risks described in <a href="#certificate-mismatch" class="auto internal xref">Section 7.3</a> by authenticating most of the replaced outer certificate by the alternate CA.<a href="#section-4.3-7" class="pilcrow">¶</a></p>
+<p id="section-4.3-8">Note that the design of this mechanism precludes nested alternate certificates since both the outer certificate's <code>id-ce-embeddedSCT-CTv1</code> extension, and the alternate certificate's <code>id-pe-outerCertificateBinding</code> extension must be last, thereby precluding a certificate from simultaneously being both an outer and alternate certificate. This does not preclude the alternate certificate from embedding SCTs because <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> does not have an ordering requirement.<a href="#section-4.3-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2170,39 +2170,14 @@ out-of-date clients can still parse old SCTs while skipping over new SCTs whose 
         </table>
 </section>
 </div>
-<div id="pkix-certificate-extension">
+<div id="versioned-transparency-item-types">
 <section id="section-8.2">
-        <h3 id="name-pkix-certificate-extension">
-<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-pkix-certificate-extension" class="section-name selfRef">PKIX Certificate Extension</a>
+        <h3 id="name-versioned-transparency-item">
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-versioned-transparency-item" class="section-name selfRef">Versioned Transparency Item Types</a>
         </h3>
-<p id="section-8.2-1">IANA is requested to add the following entry in the "SMI Security for PKIX Certificate Extension" registry <span>[<a href="#RFC7299" class="cite xref">RFC7299</a>]</span>:<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<p id="section-8.2-1">IANA is requested to add the following entry in the "VersionedTransTypes" registry <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>:<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
           <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Decimal</th>
-              <th class="text-left" rowspan="1" colspan="1">Description</th>
-              <th class="text-left" rowspan="1" colspan="1">References</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">TBD2</td>
-              <td class="text-left" rowspan="1" colspan="1">id-pe-outerCertificateBinding</td>
-              <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
-            </tr>
-          </tbody>
-        </table>
-</section>
-</div>
-<div id="versioned-transparency-item-types">
-<section id="section-8.3">
-        <h3 id="name-versioned-transparency-item">
-<a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-versioned-transparency-item" class="section-name selfRef">Versioned Transparency Item Types</a>
-        </h3>
-<p id="section-8.3-1">IANA is requested to add the following entry in the "VersionedTransTypes" registry <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>:<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Value</th>
@@ -2212,12 +2187,13 @@ out-of-date clients can still parse old SCTs while skipping over new SCTs whose 
           </thead>
           <tbody>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">TBD3</td>
+              <td class="text-left" rowspan="1" colspan="1">0x3EA8</td>
               <td class="text-left" rowspan="1" colspan="1">alternate_issuer_info</td>
               <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
             </tr>
           </tbody>
         </table>
+<p id="section-8.2-3">The value is used for initial deployment. It's requested that IANA use this value for assignment. The value refers to this particular version of this specification. If the specification changes in wire-incompatible ways, we will change the codepoint in the document or replace it with a TBD placeholder. (<strong>RFC Editor's Note:</strong> Please remove this paragraph before publishing as an RFC.)<a href="#section-8.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2284,7 +2260,7 @@ out-of-date clients can still parse old SCTs while skipping over new SCTs whose 
 <dd class="break"></dd>
 <dt id="I-D.ietf-plants-merkle-tree-certs">[I-D.ietf-plants-merkle-tree-certs]</dt>
         <dd>
-<span class="refAuthor">Benjamin, D.</span>, <span class="refAuthor">O'Brien, D.</span>, <span class="refAuthor">Westerbaan, B.</span>, <span class="refAuthor">Valenta, L.</span>, and <span class="refAuthor">F. Valsorda</span>, <span class="refTitle">"Merkle Tree Certificates"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-plants-merkle-tree-certs-08</span>, <time datetime="2026-11-01" class="refDate">1 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-08">https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-08</a>&gt;</span>. </dd>
+<span class="refAuthor">Benjamin, D.</span>, <span class="refAuthor">O'Brien, D.</span>, <span class="refAuthor">Westerbaan, B.</span>, <span class="refAuthor">Valenta, L.</span>, and <span class="refAuthor">F. Valsorda</span>, <span class="refTitle">"Merkle Tree Certificates"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-plants-merkle-tree-certs-09</span>, <time datetime="2026-12-02" class="refDate">2 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-09">https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-09</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="IETF124-PLANTS">[IETF124-PLANTS]</dt>
         <dd>
@@ -2386,8 +2362,9 @@ OuterCertificateBinding ::= SEQUENCE {
 }
 
 id-pe-outerCertificateBinding OBJECT IDENTIFIER ::= {
-    iso(1) identified-organization(3) dod(6) internet(1) security(5)
-    mechanisms(5) pkix(7) pe(1) TBD2 }
+    iso(1) identified-organization(3) dod(6) internet(1)
+    private(4) enterprise(1) google(11129) googleSecurity(2)
+    certificateTransparency(4) 8 }
 
 ext-outerCertificateBinding EXTENSION ::= {
     SYNTAX OuterCertificateBinding
