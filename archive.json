@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T07:46:52.391099+00:00",
+  "timestamp": "2026-12-04T00:41:16.559998+00:00",
   "repo": "davidben/turducken-certs",
   "labels": [
     {
@@ -2785,6 +2785,48 @@
           "body": "",
           "createdAt": "2026-11-26T00:19:25Z",
           "updatedAt": "2026-11-26T00:19:25Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 38,
+      "id": "PR_kwDOTGW8t88AAAABT984CQ",
+      "title": "Allocate OIDs and constants",
+      "url": "https://github.com/davidben/turducken-certs/pull/38",
+      "state": "MERGED",
+      "author": "davidben",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "We can still change this later, but in hopes that we have something workable already, make it possible to start preparations now.\n\nSCT version chosen by `random.randint(0, 2**16)`.\n\nCC @bob-beck",
+      "createdAt": "2026-12-03T21:08:48Z",
+      "updatedAt": "2026-12-03T21:16:21Z",
+      "baseRepository": "davidben/turducken-certs",
+      "baseRefName": "main",
+      "baseRefOid": "f71001edfffa8f8710b74607b9b97a1893a7aacd",
+      "headRepository": "davidben/turducken-certs",
+      "headRefName": "oid",
+      "headRefOid": "802d2506292ac7429702bb56352cbf8b24791720",
+      "closedAt": "2026-12-03T21:16:15Z",
+      "mergedAt": "2026-12-03T21:16:15Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "28089f5e5489ae54adb823df3475ea31d3d2c9fb"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOTGW8t88AAAABcEdo4Q",
+          "commit": {
+            "abbreviatedOid": "802d250"
+          },
+          "author": "ounsworth",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "LGTM",
+          "createdAt": "2026-12-03T21:16:03Z",
+          "updatedAt": "2026-12-03T21:16:03Z",
           "comments": []
         }
       ]
