@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-04T00:41:16.559998+00:00",
+  "timestamp": "2026-12-06T06:53:16.297853+00:00",
   "repo": "davidben/turducken-certs",
   "labels": [
     {
@@ -2801,7 +2801,7 @@
       "labels": [],
       "body": "We can still change this later, but in hopes that we have something workable already, make it possible to start preparations now.\n\nSCT version chosen by `random.randint(0, 2**16)`.\n\nCC @bob-beck",
       "createdAt": "2026-12-03T21:08:48Z",
-      "updatedAt": "2026-12-03T21:16:21Z",
+      "updatedAt": "2026-12-04T13:33:44Z",
       "baseRepository": "davidben/turducken-certs",
       "baseRefName": "main",
       "baseRefOid": "f71001edfffa8f8710b74607b9b97a1893a7aacd",
@@ -2827,6 +2827,19 @@
           "body": "LGTM",
           "createdAt": "2026-12-03T21:16:03Z",
           "updatedAt": "2026-12-03T21:16:03Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOTGW8t88AAAABcPJssA",
+          "commit": {
+            "abbreviatedOid": "802d250"
+          },
+          "author": "bob-beck",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "it will do. LGTM",
+          "createdAt": "2026-12-04T13:33:43Z",
+          "updatedAt": "2026-12-04T13:33:44Z",
           "comments": []
         }
       ]
