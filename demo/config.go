@@ -43,21 +43,32 @@ func addASN1ExplicitTag(bb *cryptobyte.Builder, outerTag, innerTag cbasn1.Tag, c
 }
 
 type CertificateConfig struct {
-	Subject             NameConfig
-	NotBefore, NotAfter time.Time
-	PublicKey           []byte
-	CommonExtensions    ExtensionListConfig
-	Outer               IssuerConfig
-	Alternates          []IssuerConfig
-	SCTs                [][]byte
+	VersionOverride           *int64
+	Subject                   NameConfig
+	NotBefore, NotAfter       time.Time
+	PublicKey                 []byte
+	IssuerUniqueID            []byte
+	SubjectUniqueID           []byte
+	CommonExtensions          ExtensionListConfig
+	Outer                     IssuerConfig
+	Alternates                []IssuerConfig
+	SCTsBefore                [][]byte
+	SCTsAfter                 [][]byte
+	SCTExtensionTrailingBytes []byte
+	SCTListTrailingBytes      []byte
 }
 
 type IssuerConfig struct {
-	SerialNumber       *big.Int
-	SignatureAlgorithm SignatureAlgorithmConfig
-	IssuerKey          []byte
-	Issuer             NameConfig
-	IssuerExtensions   ExtensionListConfig
+	SerialNumber                 *big.Int
+	SignatureAlgorithm           SignatureAlgorithmConfig
+	TBSCertSignatureAlgorithm    *SignatureAlgorithmConfig
+	IssuerKey                    []byte
+	Issuer                       NameConfig
+	IssuerExtensions             ExtensionListConfig
+	TrailingExtensions           []ExtensionConfig
+	CommonExtensionCountOverride *int64
+	SCTTrailingBytes             []byte
+	AltInfoTrailingBytes         []byte
 }
 
 func (issuer *IssuerConfig) SignMessage(msg []byte) ([]byte, error) {
@@ -300,7 +311,7 @@ func parseObjectIdentifier(s string) (oid asn1.ObjectIdentifier, ok bool) {
 func (o *OIDConfig) UnmarshalText(text []byte) error {
 	oid, ok := parseObjectIdentifier(string(text))
 	if !ok {
-		return fmt.Errorf("invalid override OID: %q", text)
+		return fmt.Errorf("invalid OID: %q", text)
 	}
 	*o = OIDConfig(oid)
 	return nil

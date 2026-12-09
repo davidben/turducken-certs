@@ -7,6 +7,7 @@ import (
 	"encoding/asn1"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"math/bits"
 	"os"
@@ -16,7 +17,12 @@ import (
 	cbasn1 "golang.org/x/crypto/cryptobyte/asn1"
 )
 
-const alternateIssuerInfoSCTVersion = 0x3ea8
+// GeneratedCertificates holds the DER-encoded outer certificate and alternate
+// certificates.
+type GeneratedCertificates struct {
+	Outer      []byte
+	Alternates [][]byte
+}
 
 func generate(args []string) error {
 	if len(args) != 1 {
@@ -33,15 +39,29 @@ func generate(args []string) error {
 		return err
 	}
 
-	cert, err := CreateOuterCertificate(&config)
+	certs, err := CreateCertificates(&config)
 	if err != nil {
 		return err
 	}
 
-	return pem.Encode(os.Stdout, &pem.Block{Type: "CERTIFICATE", Bytes: cert})
+	return pem.Encode(os.Stdout, &pem.Block{Type: "CERTIFICATE", Bytes: certs.Outer})
 }
 
-func CreateOuterCertificate(config *CertificateConfig) ([]byte, error) {
+func marshalCertificate(tbs []byte, sigAlg SignatureAlgorithmConfig, sig []byte) ([]byte, error) {
+	b := cryptobyte.NewBuilder(nil)
+	b.AddASN1(cbasn1.SEQUENCE, func(cert *cryptobyte.Builder) {
+		cert.AddBytes(tbs)
+		cert.AddValue(sigAlg)
+		cert.AddASN1BitString(sig)
+	})
+	return b.Bytes()
+}
+
+func CreateCertificates(config *CertificateConfig) (*GeneratedCertificates, error) {
+	if len(config.SCTsBefore) == 0 && len(config.Alternates) == 0 && len(config.SCTsAfter) == 0 {
+		return nil, errors.New("no alternates or SCTs specified")
+	}
+
 	outerBinding, err := marshalOuterCertificateBinding(config)
 	if err != nil {
 		return nil, err
@@ -51,13 +71,13 @@ func CreateOuterCertificate(config *CertificateConfig) ([]byte, error) {
 		Value: outerBinding,
 	}
 
-	// Collect alternates and SCTs.
-	if len(config.Alternates) == 0 {
-		return nil, fmt.Errorf("no alternates specified")
-	}
-	scts := make([][]byte, 0, len(config.Alternates)+len(config.SCTs))
-	for _, alt := range config.Alternates {
-		altTBS, err := marshalTBSCertificate(config, &alt, &outerBindingExt)
+	// Collect SCTs and sign each alternate certificate.
+	altCerts := make([][]byte, len(config.Alternates))
+	scts := make([][]byte, 0, len(config.SCTsBefore)+len(config.Alternates)+len(config.SCTsAfter))
+	scts = append(scts, config.SCTsBefore...)
+	for i := range config.Alternates {
+		alt := &config.Alternates[i]
+		altTBS, err := marshalTBSCertificate(config, alt, &outerBindingExt)
 		if err != nil {
 			return nil, err
 		}
@@ -65,13 +85,18 @@ func CreateOuterCertificate(config *CertificateConfig) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		sct, err := marshalAlternateIssuerInfoSCT(config, &alt, altSig)
+		altCert, err := marshalCertificate(altTBS, alt.SignatureAlgorithm, altSig)
 		if err != nil {
 			return nil, err
 		}
+		sct, err := marshalAlternateIssuerInfoSCT(config, alt, altSig)
+		if err != nil {
+			return nil, err
+		}
+		altCerts[i] = altCert
 		scts = append(scts, sct)
 	}
-	scts = append(scts, config.SCTs...)
+	scts = append(scts, config.SCTsAfter...)
 
 	// Assemble into an SCT extension.
 	sctList := cryptobyte.NewBuilder(nil)
@@ -83,7 +108,9 @@ func CreateOuterCertificate(config *CertificateConfig) ([]byte, error) {
 				})
 			}
 		})
+		b.AddBytes(config.SCTListTrailingBytes)
 	})
+	sctList.AddBytes(config.SCTExtensionTrailingBytes)
 	sctListBytes, err := sctList.Bytes()
 	if err != nil {
 		return nil, err
@@ -102,13 +129,14 @@ func CreateOuterCertificate(config *CertificateConfig) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	b := cryptobyte.NewBuilder(nil)
-	b.AddASN1(cbasn1.SEQUENCE, func(cert *cryptobyte.Builder) {
-		cert.AddBytes(outerTBS)
-		cert.AddValue(config.Outer.SignatureAlgorithm)
-		cert.AddASN1BitString(outerSig)
-	})
-	return b.Bytes()
+	outerDER, err := marshalCertificate(outerTBS, config.Outer.SignatureAlgorithm, outerSig)
+	if err != nil {
+		return nil, err
+	}
+	return &GeneratedCertificates{
+		Outer:      outerDER,
+		Alternates: altCerts,
+	}, nil
 }
 
 func addX509Time(b *cryptobyte.Builder, t time.Time) {
@@ -123,11 +151,21 @@ func addX509Time(b *cryptobyte.Builder, t time.Time) {
 func marshalTBSCertificate(config *CertificateConfig, issuer *IssuerConfig, finalExt *ExtensionConfig) ([]byte, error) {
 	b := cryptobyte.NewBuilder(nil)
 	b.AddASN1(cbasn1.SEQUENCE, func(tbs *cryptobyte.Builder) {
-		tbs.AddASN1(tagVersion, func(vers *cryptobyte.Builder) {
-			vers.AddASN1Uint64(2) // v3
-		})
+		version := int64(2) // v3
+		if config.VersionOverride != nil {
+			version = *config.VersionOverride
+		}
+		if version != 0 {
+			tbs.AddASN1(tagVersion, func(vers *cryptobyte.Builder) {
+				vers.AddASN1Int64(version)
+			})
+		}
 		tbs.AddASN1BigInt(issuer.SerialNumber)
-		tbs.AddValue(issuer.SignatureAlgorithm)
+		tbsSigAlg := issuer.SignatureAlgorithm
+		if issuer.TBSCertSignatureAlgorithm != nil {
+			tbsSigAlg = *issuer.TBSCertSignatureAlgorithm
+		}
+		tbs.AddValue(tbsSigAlg)
 		tbs.AddValue(&issuer.Issuer)
 		tbs.AddASN1(cbasn1.SEQUENCE, func(val *cryptobyte.Builder) {
 			addX509Time(val, config.NotBefore)
@@ -135,10 +173,25 @@ func marshalTBSCertificate(config *CertificateConfig, issuer *IssuerConfig, fina
 		})
 		tbs.AddValue(&config.Subject)
 		tbs.AddBytes(config.PublicKey)
+		if len(config.IssuerUniqueID) > 0 {
+			tbs.AddASN1(cbasn1.Tag(1).ContextSpecific(), func(uid *cryptobyte.Builder) {
+				uid.AddUint8(0) // 0 unused bits
+				uid.AddBytes(config.IssuerUniqueID)
+			})
+		}
+		if len(config.SubjectUniqueID) > 0 {
+			tbs.AddASN1(cbasn1.Tag(2).ContextSpecific(), func(uid *cryptobyte.Builder) {
+				uid.AddUint8(0) // 0 unused bits
+				uid.AddBytes(config.SubjectUniqueID)
+			})
+		}
 		addASN1ExplicitTag(tbs, 3, cbasn1.SEQUENCE, func(exts *cryptobyte.Builder) {
 			addExtensions(exts, &config.CommonExtensions)
 			addExtensions(exts, &issuer.IssuerExtensions)
 			exts.AddValue(finalExt)
+			for i := range issuer.TrailingExtensions {
+				exts.AddValue(&issuer.TrailingExtensions[i])
+			}
 		})
 	})
 	return b.Bytes()
@@ -166,13 +219,19 @@ func marshalAlternateIssuerInfoSCT(config *CertificateConfig, issuer *IssuerConf
 			alt.AddASN1BigInt(issuer.SerialNumber)
 			alt.AddValue(issuer.SignatureAlgorithm)
 			alt.AddValue(&issuer.Issuer)
-			alt.AddASN1Uint64(uint64(config.CommonExtensions.NumExtensions()))
+			if issuer.CommonExtensionCountOverride != nil {
+				alt.AddASN1Int64(*issuer.CommonExtensionCountOverride)
+			} else {
+				alt.AddASN1Uint64(uint64(config.CommonExtensions.NumExtensions()))
+			}
 			alt.AddASN1(cbasn1.SEQUENCE, func(exts *cryptobyte.Builder) {
 				addExtensions(exts, &issuer.IssuerExtensions)
 			})
 			alt.AddASN1BitString(sig)
 		})
+		child.AddBytes(issuer.AltInfoTrailingBytes)
 	})
+	b.AddBytes(issuer.SCTTrailingBytes)
 	return b.Bytes()
 }
 

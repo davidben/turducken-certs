@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	embeddedAlternateIssuersSCTVersion = 0x3ea8
+	alternateIssuerInfoSCTVersion = 0x3ea8
 )
 
 var (
@@ -85,7 +85,7 @@ func extractAlternateCertificates(outer *x509.Certificate) ([]*x509.Certificate,
 			return nil, errors.New("could not parse SCT")
 		}
 		var version uint16
-		if !sct.ReadUint16(&version) || version != embeddedAlternateIssuersSCTVersion {
+		if !sct.ReadUint16(&version) || version != alternateIssuerInfoSCTVersion {
 			continue
 		}
 		var altInfo cryptobyte.String
