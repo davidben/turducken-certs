@@ -332,6 +332,26 @@ func addExtensions(b *cryptobyte.Builder, e *ExtensionListConfig) {
 		})
 	}
 
+	if len(e.SubjectKeyId) != 0 {
+		b.AddASN1(cbasn1.SEQUENCE, func(ext *cryptobyte.Builder) {
+			ext.AddASN1ObjectIdentifier(oidSubjectKeyId)
+			ext.AddASN1(cbasn1.OCTET_STRING, func(extVal *cryptobyte.Builder) {
+				extVal.AddASN1OctetString(e.SubjectKeyId)
+			})
+		})
+	}
+
+	if len(e.AuthorityKeyId) != 0 {
+		b.AddASN1(cbasn1.SEQUENCE, func(ext *cryptobyte.Builder) {
+			ext.AddASN1ObjectIdentifier(oidAuthorityKeyId)
+			ext.AddASN1(cbasn1.OCTET_STRING, func(extVal *cryptobyte.Builder) {
+				extVal.AddASN1(cbasn1.SEQUENCE, func(akid *cryptobyte.Builder) {
+					addASN1ImplicitString(akid, cbasn1.Tag(0).ContextSpecific(), e.AuthorityKeyId)
+				})
+			})
+		})
+	}
+
 	if len(e.CRLDistributionPoints) != 0 {
 		b.AddASN1(cbasn1.SEQUENCE, func(ext *cryptobyte.Builder) {
 			ext.AddASN1ObjectIdentifier(oidCRLDistributionPoints)

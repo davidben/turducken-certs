@@ -4,7 +4,7 @@
   },
   "NotBefore": "2020-01-01T00:00:00Z",
   "NotAfter": "2030-12-31T23:59:59Z",
-  "PublicKey": "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAETOcnfLPWFvqH7uNr0y3LT1cM3brJxl4pLANmMpA5xbpoeUVaam1Fk9oTQ1RMMbouffMiYLalX5VPl9ClTOpmlbGOA2mxCF29hAlDiqPQwziFEx7+UuET/RkoJH0AllA1",
+  "PublicKey": "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEQMfw+6dbv8cKyFWyv819XeZls9EAdyjDwnNFlh5vL/hgOpP7NOQ3zcRo4ybLBGjcRjztNyO70bhY+ePgTiiX2Qxq2YBImcSc7vIKYasxwRe0OyBmp8Z/OTnUzKYM2+fX",
   "CommonExtensions": {
     "DNSNames": [
       "a.example"
@@ -14,16 +14,18 @@
     ],
     "ExtKeyUsage": [
       "ServerAuth"
-    ]
+    ],
+    "SubjectKeyId": "S95d+8DANFqLsI1awzOkwsEcGV8="
   },
   "Outer": {
     "SerialNumber": 1111,
     "SignatureAlgorithm": "ECDSA-SHA384",
-    "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDD6s0urf6lcJUpLtE4YT7sld8tyxvND3WGFnDRoOr+AgcYSOoWSSmRFDIh+RibieCahZANiAAR4IiJSwaRarsp+l9ZkLo3g+79IgQmopq97ECML5q7Q7t9cS+hB1DU5ebdfcQ9+QBW2er47sUKHxha5CTZ8GeaCLPkZaVk/36O1gi64DYYWIHivnc7RQ16jMl0tDCOaR0g=",
+    "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDABY1peGkocC5QXCXEUa03RuUpVnzOfwyEzEOvwg2oz01Baj6iWcdeNE4+qDzlUYA6hZANiAATd/EJhWuxJYOvtXj3fFPFBnd8fmlhuZyODx4dyqa3dS3PJn6V8liKFMmKsDlLB1Bh8i2p/h6nApvMB7lgH056MN87nnVf8mbgZvd38Uhel0pmw1uIxr3FnFRv8m//RwBY=",
     "Issuer": {
       "CommonName": "Outer CA"
     },
     "IssuerExtensions": {
+      "AuthorityKeyId": "uRS5SKOnAGHJW0tzcsJtDJwvst4=",
       "CRLDistributionPoints": [
         "https://outer-ca.example/crl/1"
       ]
@@ -33,11 +35,12 @@
     {
       "SerialNumber": 2222,
       "SignatureAlgorithm": "ML-DSA-44",
-      "IssuerKey": "MDQCAQAwCwYJYIZIAWUDBAMRBCKAIL1GYa2RgSy5Ef2mPFUEZeZSHBq6UGd8vc66ZE76LinH",
+      "IssuerKey": "MDQCAQAwCwYJYIZIAWUDBAMRBCKAINbo9HNcC0yhmxvW832Zq5cuXn33pduOxa9HsGflTef9",
       "Issuer": {
         "CommonName": "Alternate CA ML-DSA-44"
       },
       "IssuerExtensions": {
+        "AuthorityKeyId": "6QhxcP9agsWZA8BEL4/Dqq++meM=",
         "CRLDistributionPoints": [
           "https://alt-ca-mldsa44.example/crl/1"
         ]

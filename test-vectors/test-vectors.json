@@ -42,7 +42,7 @@
     ]
   },
   {
-    "description": "Outer certificate has 0 issuer extensions; first alternate has 0 and second has 1",
+    "description": "Outer and first alternate have no issuer extensions, but second alternate does",
     "outer": "cases/zero-issuer-extensions/outer.pem",
     "alternates": [
       "cases/zero-issuer-extensions/alt-0.pem",

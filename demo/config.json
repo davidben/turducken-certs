@@ -8,7 +8,8 @@
   "CommonExtensions": {
     "DNSNames": ["a.example"],
     "KeyUsage": ["DigitalSignature"],
-    "ExtKeyUsage": ["ServerAuth"]
+    "ExtKeyUsage": ["ServerAuth"],
+    "SubjectKeyId": "AAAA"
   },
   "Outer": {
     "SerialNumber": 1111,
@@ -18,6 +19,7 @@
       "CommonName": "Outer CA"
     },
     "IssuerExtensions": {
+      "AuthorityKeyId": "BBBB",
       "CRLDistributionPoints": [
         "https://outer-ca.example/crl/1",
         "https://outer-ca.example/crl/2"
@@ -33,6 +35,7 @@
         "CommonName": "Alternate CA 1"
       },
       "IssuerExtensions": {
+        "AuthorityKeyId": "CCCC",
         "CRLDistributionPoints": [
           "https://alt-ca-1.example/crl/1",
           "https://alt-ca-1.example/crl/2"
@@ -47,6 +50,7 @@
         "CommonName": "Alternate CA 2"
       },
       "IssuerExtensions": {
+        "AuthorityKeyId": "DDDD",
         "CRLDistributionPoints": [
           "https://alt-ca-2.example/crl/1",
           "https://alt-ca-2.example/crl/2"

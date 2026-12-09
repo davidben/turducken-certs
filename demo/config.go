@@ -226,6 +226,8 @@ type ExtensionListConfig struct {
 	ExtKeyUsage           []ExtKeyUsageConfig `json:",omitempty"`
 	IsCA                  *bool               `json:",omitempty"`
 	MaxPathLen            *int64              `json:",omitempty"`
+	SubjectKeyId          []byte              `json:",omitempty"`
+	AuthorityKeyId        []byte              `json:",omitempty"`
 	CRLDistributionPoints []string            `json:",omitempty"`
 	ExtraExtensions       []ExtensionConfig   `json:",omitempty"`
 }
@@ -242,6 +244,12 @@ func (e *ExtensionListConfig) NumExtensions() int {
 		num++
 	}
 	if e.IsCA != nil || e.MaxPathLen != nil {
+		num++
+	}
+	if len(e.SubjectKeyId) != 0 {
+		num++
+	}
+	if len(e.AuthorityKeyId) != 0 {
 		num++
 	}
 	if len(e.CRLDistributionPoints) != 0 {

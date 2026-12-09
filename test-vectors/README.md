@@ -16,7 +16,7 @@ Regenerate with `go run ./demo generate-vectors`.
 - [`sct-list-interleaving`](cases/sct-list-interleaving/): Alternates surrounded by CT v1 SCTs and an unknown 1-byte SCT
 - [`no-alternate-scts`](cases/no-alternate-scts/): Outer certificate with embedded SCT extension containing only a CT v1 SCT (zero alternates)
 - [`zero-common-extensions`](cases/zero-common-extensions/): commonExtensionCount is 0 with non-empty outer and alternate issuer extensions
-- [`zero-issuer-extensions`](cases/zero-issuer-extensions/): Outer certificate has 0 issuer extensions; first alternate has 0 and second has 1
+- [`zero-issuer-extensions`](cases/zero-issuer-extensions/): Outer and first alternate have no issuer extensions, but second alternate does
 - [`minimal-extensions`](cases/minimal-extensions/): Zero common extensions and zero issuer extensions on both outer and alternate
 - [`unrecognized-issuer-extensions`](cases/unrecognized-issuer-extensions/): Unrecognized non-critical extensions in outer and alternate issuer extensions
 - [`alternate-with-embedded-scts`](cases/alternate-with-embedded-scts/): Alternate certificate carries id-ce-embeddedSCT-CTv1 in its issuer extensions

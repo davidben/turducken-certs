@@ -6,6 +6,7 @@ import (
 	"crypto/elliptic"
 	"crypto/mldsa"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/x509"
 	"encoding/json"
 	"encoding/pem"
@@ -33,6 +34,12 @@ type testIssuer struct {
 	commonName string
 	alg        x509.SignatureAlgorithm
 	privDER    []byte
+	keyID      []byte
+}
+
+func keyIDFromSPKI(spki []byte) []byte {
+	h := sha256.Sum256(spki)
+	return h[:20]
 }
 
 func (iss *testIssuer) issuerConfig(serial int64, exts ExtensionListConfig) IssuerConfig {
@@ -63,7 +70,17 @@ func newTestIssuer(id, commonName string, alg x509.SignatureAlgorithm) (*testIss
 	if err != nil {
 		return nil, err
 	}
-	return &testIssuer{id: id, commonName: commonName, alg: alg, privDER: privDER}, nil
+	pubDER, err := x509.MarshalPKIXPublicKey(signer.Public())
+	if err != nil {
+		return nil, err
+	}
+	return &testIssuer{
+		id:         id,
+		commonName: commonName,
+		alg:        alg,
+		privDER:    privDER,
+		keyID:      keyIDFromSPKI(pubDER),
+	}, nil
 }
 
 // syntheticCTv1SCT builds a syntactically well-formed RFC 6962 v1 SCT (version
@@ -131,6 +148,7 @@ func generateVectors(outDir string) error {
 	if err != nil {
 		return err
 	}
+	subjectKeyID := keyIDFromSPKI(subjectSPKI)
 
 	makeBase := func(altCAs ...*testIssuer) *CertificateConfig {
 		cfg := &CertificateConfig{
@@ -139,16 +157,19 @@ func generateVectors(outDir string) error {
 			NotAfter:  time.Date(2030, 12, 31, 23, 59, 59, 0, time.UTC),
 			PublicKey: subjectSPKI,
 			CommonExtensions: ExtensionListConfig{
-				DNSNames:    []string{"a.example"},
-				KeyUsage:    KeyUsageConfig(x509.KeyUsageDigitalSignature),
-				ExtKeyUsage: []ExtKeyUsageConfig{ExtKeyUsageConfig(oidServerAuth)},
+				DNSNames:     []string{"a.example"},
+				KeyUsage:     KeyUsageConfig(x509.KeyUsageDigitalSignature),
+				ExtKeyUsage:  []ExtKeyUsageConfig{ExtKeyUsageConfig(oidServerAuth)},
+				SubjectKeyId: subjectKeyID,
 			},
 			Outer: outerCA.issuerConfig(1111, ExtensionListConfig{
+				AuthorityKeyId:        outerCA.keyID,
 				CRLDistributionPoints: []string{"https://outer-ca.example/crl/1"},
 			}),
 		}
 		for i, altCA := range altCAs {
 			cfg.Alternates = append(cfg.Alternates, altCA.issuerConfig(int64(2222+i), ExtensionListConfig{
+				AuthorityKeyId:        altCA.keyID,
 				CRLDistributionPoints: []string{fmt.Sprintf("https://%s.example/crl/1", altCA.id)},
 			}))
 		}
@@ -212,7 +233,7 @@ func generateVectors(outDir string) error {
 		},
 		{
 			name:        "zero-issuer-extensions",
-			description: "Outer certificate has 0 issuer extensions; first alternate has 0 and second has 1",
+			description: "Outer and first alternate have no issuer extensions, but second alternate does",
 			altCAs:      []*testIssuer{altP384, altMLDSA44},
 			build: func(cfg *CertificateConfig) {
 				cfg.Outer.IssuerExtensions = ExtensionListConfig{}
@@ -396,8 +417,8 @@ func generateVectors(outDir string) error {
 			invalid:     true,
 			altCAs:      []*testIssuer{altP384},
 			build: func(cfg *CertificateConfig) {
-				// 3 common + 1 CRLDP + 1 SCT = 5 total outer extensions.
-				cfg.Alternates[0].CommonExtensionCountOverride = new(int64(5))
+				totalExts := int64(cfg.CommonExtensions.NumExtensions() + cfg.Outer.IssuerExtensions.NumExtensions() + 1)
+				cfg.Alternates[0].CommonExtensionCountOverride = new(totalExts)
 			},
 		},
 		{

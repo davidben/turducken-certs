@@ -30,6 +30,7 @@ var (
 	oidBasicConstraints           = asn1.ObjectIdentifier{2, 5, 29, 19}
 	oidNameConstraints            = asn1.ObjectIdentifier{2, 5, 29, 30}
 	oidCRLDistributionPoints      = asn1.ObjectIdentifier{2, 5, 29, 31}
+	oidAuthorityKeyId             = asn1.ObjectIdentifier{2, 5, 29, 35}
 	oidExtendedKeyUsage           = asn1.ObjectIdentifier{2, 5, 29, 37}
 	oidCABFOrganizationIdentifier = asn1.ObjectIdentifier{2, 23, 140, 3, 1}
 	oidEmbeddedSCTV1              = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 11129, 2, 4, 2}

@@ -4,19 +4,20 @@
   },
   "NotBefore": "2020-01-01T00:00:00Z",
   "NotAfter": "2030-12-31T23:59:59Z",
-  "PublicKey": "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAETOcnfLPWFvqH7uNr0y3LT1cM3brJxl4pLANmMpA5xbpoeUVaam1Fk9oTQ1RMMbouffMiYLalX5VPl9ClTOpmlbGOA2mxCF29hAlDiqPQwziFEx7+UuET/RkoJH0AllA1",
+  "PublicKey": "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEQMfw+6dbv8cKyFWyv819XeZls9EAdyjDwnNFlh5vL/hgOpP7NOQ3zcRo4ybLBGjcRjztNyO70bhY+ePgTiiX2Qxq2YBImcSc7vIKYasxwRe0OyBmp8Z/OTnUzKYM2+fX",
   "CommonExtensions": {
     "KeyUsage": [
       "DigitalSignature"
     ],
     "ExtKeyUsage": [
       "ServerAuth"
-    ]
+    ],
+    "SubjectKeyId": "S95d+8DANFqLsI1awzOkwsEcGV8="
   },
   "Outer": {
     "SerialNumber": 1111,
     "SignatureAlgorithm": "ECDSA-SHA384",
-    "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDD6s0urf6lcJUpLtE4YT7sld8tyxvND3WGFnDRoOr+AgcYSOoWSSmRFDIh+RibieCahZANiAAR4IiJSwaRarsp+l9ZkLo3g+79IgQmopq97ECML5q7Q7t9cS+hB1DU5ebdfcQ9+QBW2er47sUKHxha5CTZ8GeaCLPkZaVk/36O1gi64DYYWIHivnc7RQ16jMl0tDCOaR0g=",
+    "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDABY1peGkocC5QXCXEUa03RuUpVnzOfwyEzEOvwg2oz01Baj6iWcdeNE4+qDzlUYA6hZANiAATd/EJhWuxJYOvtXj3fFPFBnd8fmlhuZyODx4dyqa3dS3PJn6V8liKFMmKsDlLB1Bh8i2p/h6nApvMB7lgH056MN87nnVf8mbgZvd38Uhel0pmw1uIxr3FnFRv8m//RwBY=",
     "Issuer": {
       "CommonName": "Outer CA"
     },
@@ -24,6 +25,7 @@
       "DNSNames": [
         "outer.example"
       ],
+      "AuthorityKeyId": "uRS5SKOnAGHJW0tzcsJtDJwvst4=",
       "CRLDistributionPoints": [
         "https://outer-ca.example/crl/1"
       ]
@@ -33,11 +35,12 @@
     {
       "SerialNumber": 2222,
       "SignatureAlgorithm": "ECDSA-SHA384",
-      "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDC4g4DyjfS7s2Y7rWtw9DowDgROL3ThXZzB0tK1P5jPoVi51HWwcoOBCNGGOg3ij+KhZANiAAS+le9x6m3D4eqMpaA7eE682zGDN8b2YcPSEVEGzeTThD7eaLHD2yuy90fzCABdRB+avhAFkT02o+GU5ij/ew2+9U8v2vLIrNx4AsPJ4/Rw08WuzFECkp0yyeP/1nzGyWU=",
+      "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDBegmChxwZyBCPpFjwXS8QU9THsv59w/QrwN5Miq7VfzZkk5JLou8ij9GhcdU8CCi+hZANiAASMsrqmr1IHdiBCo0VRmnyN3nNUtpLbHAW1vW6QhyGr2dL9ATN7QzTbAlh1BH2WDZMiQCPWcQ32EU/sXuoAuIgvJ/kOltYGdTI2wv4Vkp9tGAHY5Nx01c/lZiMXA0qb0qA=",
       "Issuer": {
         "CommonName": "Alternate CA P-384"
       },
       "IssuerExtensions": {
+        "AuthorityKeyId": "8dcnH8sKwzERpc9St+0DE/rVQxU=",
         "CRLDistributionPoints": [
           "https://alt-ca-p384.example/crl/1"
         ]
