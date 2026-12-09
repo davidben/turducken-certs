@@ -1,5 +1,6 @@
 ---
-title: "Embedded Alternate Issuer Certificates"
+title: "Fitting Other Witnesses in Legacy Certificates"
+abbrev: "Fitting Other Witnesses in Legacy Certs"
 category: std
 
 docname: draft-davidben-lamps-turducken-certs-latest
