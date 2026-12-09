@@ -78,6 +78,13 @@ informative:
     - name: "David Benjamin"
     date: 2025-11-04
 
+  TestVectors:
+    title: Test Vectors
+    target: https://github.com/davidben/turducken-certs/tree/main/test-vectors/
+    date: December 2026
+    author:
+      org: IETF
+
 ...
 
 --- abstract
@@ -698,6 +705,10 @@ ext-outerCertificateBinding EXTENSION ::= {
 
 END
 ~~~
+
+# Test Vectors
+
+{{TestVectors}} contains a set of test vectors for extracting alternate certificates. Each test vector contains an outer certificate and the expected alternate certificates, if any.
 
 # Acknowledgments
 {:numbered="false"}
