@@ -1,0 +1,163 @@
+[
+  {
+    "description": "P-384 outer certificate embedding one ML-DSA-44 alternate and a CT v1 SCT",
+    "outer": "cases/basic-mldsa44/outer.pem",
+    "alternates": [
+      "cases/basic-mldsa44/alt-0.pem"
+    ]
+  },
+  {
+    "description": "P-384 outer certificate embedding one P-384 alternate",
+    "outer": "cases/basic-p384/outer.pem",
+    "alternates": [
+      "cases/basic-p384/alt-0.pem"
+    ]
+  },
+  {
+    "description": "P-384 outer certificate embedding ML-DSA-44 and ML-DSA-65 alternates",
+    "outer": "cases/multiple-alternates/outer.pem",
+    "alternates": [
+      "cases/multiple-alternates/alt-0.pem",
+      "cases/multiple-alternates/alt-1.pem"
+    ]
+  },
+  {
+    "description": "Alternates surrounded by CT v1 SCTs and an unknown 1-byte SCT",
+    "outer": "cases/sct-list-interleaving/outer.pem",
+    "alternates": [
+      "cases/sct-list-interleaving/alt-0.pem",
+      "cases/sct-list-interleaving/alt-1.pem"
+    ]
+  },
+  {
+    "description": "Outer certificate with embedded SCT extension containing only a CT v1 SCT (zero alternates)",
+    "outer": "cases/no-alternate-scts/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "commonExtensionCount is 0 with non-empty outer and alternate issuer extensions",
+    "outer": "cases/zero-common-extensions/outer.pem",
+    "alternates": [
+      "cases/zero-common-extensions/alt-0.pem"
+    ]
+  },
+  {
+    "description": "Outer certificate has 0 issuer extensions; first alternate has 0 and second has 1",
+    "outer": "cases/zero-issuer-extensions/outer.pem",
+    "alternates": [
+      "cases/zero-issuer-extensions/alt-0.pem",
+      "cases/zero-issuer-extensions/alt-1.pem"
+    ]
+  },
+  {
+    "description": "Zero common extensions and zero issuer extensions on both outer and alternate",
+    "outer": "cases/minimal-extensions/outer.pem",
+    "alternates": [
+      "cases/minimal-extensions/alt-0.pem"
+    ]
+  },
+  {
+    "description": "Unrecognized non-critical extensions in outer and alternate issuer extensions",
+    "outer": "cases/unrecognized-issuer-extensions/outer.pem",
+    "alternates": [
+      "cases/unrecognized-issuer-extensions/alt-0.pem"
+    ]
+  },
+  {
+    "description": "Alternate certificate carries id-ce-embeddedSCT-CTv1 in its issuer extensions",
+    "outer": "cases/alternate-with-embedded-scts/outer.pem",
+    "alternates": [
+      "cases/alternate-with-embedded-scts/alt-0.pem"
+    ]
+  },
+  {
+    "description": "Outer certificate version is v2 instead of v3",
+    "outer": "cases/invalid-outer-version-v2/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Outer Certificate.signatureAlgorithm does not match TBSCertificate.signature",
+    "outer": "cases/invalid-outer-sigalg-mismatch/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Outer certificate contains an issuerUniqueID field",
+    "outer": "cases/invalid-outer-issuer-unique-id/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Outer certificate contains a subjectUniqueID field",
+    "outer": "cases/invalid-outer-subject-unique-id/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Another extension follows id-ce-embeddedSCT-CTv1 in the outer certificate",
+    "outer": "cases/invalid-sct-not-last/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Outer certificate has a second id-ce-embeddedSCT-CTv1 extension before the final one",
+    "outer": "cases/invalid-duplicate-sct-extension/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Trailing bytes after the inner OCTET STRING in id-ce-embeddedSCT-CTv1",
+    "outer": "cases/invalid-sct-extension-trailing-bytes/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Trailing bytes after SignedCertificateTimestampList inside the inner OCTET STRING",
+    "outer": "cases/invalid-sct-list-trailing-bytes/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Zero-length SerializedSCT entry in SignedCertificateTimestampList",
+    "outer": "cases/invalid-sct-empty-entry/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Trailing bytes after TransItem contents in an alternate_issuer_info SCT",
+    "outer": "cases/invalid-sct-trailing-bytes/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Zero-length contents in an alternate_issuer_info TransItem",
+    "outer": "cases/invalid-altinfo-empty/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Truncated DER in an alternate_issuer_info TransItem",
+    "outer": "cases/invalid-altinfo-malformed-der/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Trailing bytes after the AlternateIssuerInfo SEQUENCE",
+    "outer": "cases/invalid-altinfo-trailing-bytes/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "Negative commonExtensionCount (-1) in AlternateIssuerInfo",
+    "outer": "cases/invalid-common-ext-count-negative/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "commonExtensionCount equals the total number of outer extensions (off-by-one)",
+    "outer": "cases/invalid-common-ext-count-includes-sct/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "commonExtensionCount exceeds the number of outer extensions",
+    "outer": "cases/invalid-common-ext-count-too-large/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "subjectAltName removed from outer certificate as an issuer-specific extension",
+    "outer": "cases/forbidden-outer-san/outer.pem",
+    "alternates": []
+  },
+  {
+    "description": "subjectAltName added by AlternateIssuerInfo as an issuer-specific extension",
+    "outer": "cases/forbidden-alt-san/outer.pem",
+    "alternates": []
+  }
+]

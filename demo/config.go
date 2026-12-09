@@ -43,32 +43,32 @@ func addASN1ExplicitTag(bb *cryptobyte.Builder, outerTag, innerTag cbasn1.Tag, c
 }
 
 type CertificateConfig struct {
-	VersionOverride           *int64
-	Subject                   NameConfig
+	VersionOverride           *int64              `json:",omitempty"`
+	Subject                   NameConfig          `json:",omitzero"`
 	NotBefore, NotAfter       time.Time
 	PublicKey                 []byte
-	IssuerUniqueID            []byte
-	SubjectUniqueID           []byte
-	CommonExtensions          ExtensionListConfig
+	IssuerUniqueID            []byte              `json:",omitempty"`
+	SubjectUniqueID           []byte              `json:",omitempty"`
+	CommonExtensions          ExtensionListConfig `json:",omitzero"`
 	Outer                     IssuerConfig
-	Alternates                []IssuerConfig
-	SCTsBefore                [][]byte
-	SCTsAfter                 [][]byte
-	SCTExtensionTrailingBytes []byte
-	SCTListTrailingBytes      []byte
+	Alternates                []IssuerConfig      `json:",omitempty"`
+	SCTsBefore                [][]byte            `json:",omitempty"`
+	SCTsAfter                 [][]byte            `json:",omitempty"`
+	SCTExtensionTrailingBytes []byte              `json:",omitempty"`
+	SCTListTrailingBytes      []byte              `json:",omitempty"`
 }
 
 type IssuerConfig struct {
 	SerialNumber                 *big.Int
 	SignatureAlgorithm           SignatureAlgorithmConfig
-	TBSCertSignatureAlgorithm    *SignatureAlgorithmConfig
+	TBSCertSignatureAlgorithm    *SignatureAlgorithmConfig `json:",omitempty"`
 	IssuerKey                    []byte
-	Issuer                       NameConfig
-	IssuerExtensions             ExtensionListConfig
-	TrailingExtensions           []ExtensionConfig
-	CommonExtensionCountOverride *int64
-	SCTTrailingBytes             []byte
-	AltInfoTrailingBytes         []byte
+	Issuer                       NameConfig                `json:",omitzero"`
+	IssuerExtensions             ExtensionListConfig       `json:",omitzero"`
+	TrailingExtensions           []ExtensionConfig         `json:",omitempty"`
+	CommonExtensionCountOverride *int64                    `json:",omitempty"`
+	SCTTrailingBytes             []byte                    `json:",omitempty"`
+	AltInfoTrailingBytes         []byte                    `json:",omitempty"`
 }
 
 func (issuer *IssuerConfig) SignMessage(msg []byte) ([]byte, error) {
@@ -112,10 +112,15 @@ func (issuer *IssuerConfig) SignMessage(msg []byte) ([]byte, error) {
 }
 
 type NameConfig struct {
-	Country, Organization, OrganizationalUnit []string
-	Locality, Province                        []string
-	StreetAddress, PostalCode                 []string
-	SerialNumber, CommonName                  string
+	Country            []string `json:",omitempty"`
+	Organization       []string `json:",omitempty"`
+	OrganizationalUnit []string `json:",omitempty"`
+	Locality           []string `json:",omitempty"`
+	Province           []string `json:",omitempty"`
+	StreetAddress      []string `json:",omitempty"`
+	PostalCode         []string `json:",omitempty"`
+	SerialNumber       string   `json:",omitempty"`
+	CommonName         string   `json:",omitempty"`
 }
 
 func (n *NameConfig) Marshal(b *cryptobyte.Builder) error {
@@ -138,6 +143,13 @@ type SignatureAlgorithmConfig x509.SignatureAlgorithm
 
 func (s SignatureAlgorithmConfig) String() string {
 	return x509.SignatureAlgorithm(s).String()
+}
+
+func (s SignatureAlgorithmConfig) MarshalText() ([]byte, error) {
+	if s == 0 {
+		return nil, fmt.Errorf("missing signature algorithm")
+	}
+	return []byte(s.String()), nil
 }
 
 func (s *SignatureAlgorithmConfig) UnmarshalText(text []byte) error {
@@ -209,13 +221,13 @@ func (alg SignatureAlgorithmConfig) Marshal(b *cryptobyte.Builder) error {
 }
 
 type ExtensionListConfig struct {
-	DNSNames              []string
-	KeyUsage              KeyUsageConfig
-	ExtKeyUsage           []ExtKeyUsageConfig
-	IsCA                  *bool
-	MaxPathLen            *int64
-	CRLDistributionPoints []string
-	ExtraExtensions       []ExtensionConfig
+	DNSNames              []string            `json:",omitempty"`
+	KeyUsage              KeyUsageConfig      `json:",omitempty"`
+	ExtKeyUsage           []ExtKeyUsageConfig `json:",omitempty"`
+	IsCA                  *bool               `json:",omitempty"`
+	MaxPathLen            *int64              `json:",omitempty"`
+	CRLDistributionPoints []string            `json:",omitempty"`
+	ExtraExtensions       []ExtensionConfig   `json:",omitempty"`
 }
 
 func (e *ExtensionListConfig) NumExtensions() int {
@@ -240,7 +252,7 @@ func (e *ExtensionListConfig) NumExtensions() int {
 
 type ExtensionConfig struct {
 	ID       OIDConfig
-	Critical bool
+	Critical bool `json:",omitempty"`
 	Value    []byte
 }
 
@@ -256,6 +268,30 @@ func (e *ExtensionConfig) Marshal(b *cryptobyte.Builder) error {
 }
 
 type KeyUsageConfig x509.KeyUsage
+
+func (k KeyUsageConfig) MarshalJSON() ([]byte, error) {
+	var values []string
+	ku := x509.KeyUsage(k)
+	for _, entry := range []struct {
+		bit  x509.KeyUsage
+		name string
+	}{
+		{x509.KeyUsageDigitalSignature, "DigitalSignature"},
+		{x509.KeyUsageContentCommitment, "ContentCommitment"},
+		{x509.KeyUsageKeyEncipherment, "KeyEncipherment"},
+		{x509.KeyUsageDataEncipherment, "DataEncipherment"},
+		{x509.KeyUsageKeyAgreement, "KeyAgreement"},
+		{x509.KeyUsageCertSign, "CertSign"},
+		{x509.KeyUsageCRLSign, "CRLSign"},
+		{x509.KeyUsageEncipherOnly, "EncipherOnly"},
+		{x509.KeyUsageDecipherOnly, "DecipherOnly"},
+	} {
+		if ku&entry.bit != 0 {
+			values = append(values, entry.name)
+		}
+	}
+	return json.Marshal(values)
+}
 
 func (k *KeyUsageConfig) UnmarshalJSON(data []byte) error {
 	var values []string
@@ -308,6 +344,10 @@ func parseObjectIdentifier(s string) (oid asn1.ObjectIdentifier, ok bool) {
 	return oid, true
 }
 
+func (o OIDConfig) MarshalText() ([]byte, error) {
+	return []byte(asn1.ObjectIdentifier(o).String()), nil
+}
+
 func (o *OIDConfig) UnmarshalText(text []byte) error {
 	oid, ok := parseObjectIdentifier(string(text))
 	if !ok {
@@ -315,6 +355,14 @@ func (o *OIDConfig) UnmarshalText(text []byte) error {
 	}
 	*o = OIDConfig(oid)
 	return nil
+}
+
+func (e ExtKeyUsageConfig) MarshalText() ([]byte, error) {
+	oid := asn1.ObjectIdentifier(e)
+	if oid.Equal(oidServerAuth) {
+		return []byte("ServerAuth"), nil
+	}
+	return []byte(oid.String()), nil
 }
 
 func (e *ExtKeyUsageConfig) UnmarshalText(text []byte) error {

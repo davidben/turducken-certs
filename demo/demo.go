@@ -99,10 +99,6 @@ func extractAlternateCertificates(outer *x509.Certificate) ([]*x509.Certificate,
 		certs = append(certs, cert)
 	}
 
-	if len(certs) == 0 {
-		return nil, errors.New("no alternate certificates found")
-	}
-
 	return certs, nil
 }
 
@@ -293,6 +289,9 @@ func extract(args []string) error {
 	if err != nil {
 		return err
 	}
+	if len(certs) == 0 {
+		return errors.New("no alternate certificates found")
+	}
 	for _, cert := range certs {
 		if err := pem.Encode(os.Stdout, &pem.Block{
 			Type:  "CERTIFICATE",
@@ -311,6 +310,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Available commands:\n")
 		fmt.Fprintf(os.Stderr, "  extract - Extract alternate certificates from an outer certificate\n")
 		fmt.Fprintf(os.Stderr, "  generate - Generate an outer certificate from a config file\n")
+		fmt.Fprintf(os.Stderr, "  generate-vectors - Generate the test vector suite\n")
 	}
 
 	flag.Parse()
@@ -328,6 +328,11 @@ func main() {
 	case "generate":
 		if err := generate(flag.Args()[1:]); err != nil {
 			fmt.Fprintf(os.Stderr, "Error generating certificate: %s\n", err)
+			os.Exit(1)
+		}
+	case "generate-vectors":
+		if err := generateVectorsCmd(flag.Args()[1:]); err != nil {
+			fmt.Fprintf(os.Stderr, "Error generating test vectors: %s\n", err)
 			os.Exit(1)
 		}
 	default:

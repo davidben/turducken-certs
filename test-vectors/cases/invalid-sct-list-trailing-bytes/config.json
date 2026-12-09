@@ -1,0 +1,48 @@
+{
+  "Subject": {
+    "CommonName": "Subject"
+  },
+  "NotBefore": "2020-01-01T00:00:00Z",
+  "NotAfter": "2030-12-31T23:59:59Z",
+  "PublicKey": "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAETOcnfLPWFvqH7uNr0y3LT1cM3brJxl4pLANmMpA5xbpoeUVaam1Fk9oTQ1RMMbouffMiYLalX5VPl9ClTOpmlbGOA2mxCF29hAlDiqPQwziFEx7+UuET/RkoJH0AllA1",
+  "CommonExtensions": {
+    "DNSNames": [
+      "a.example"
+    ],
+    "KeyUsage": [
+      "DigitalSignature"
+    ],
+    "ExtKeyUsage": [
+      "ServerAuth"
+    ]
+  },
+  "Outer": {
+    "SerialNumber": 1111,
+    "SignatureAlgorithm": "ECDSA-SHA384",
+    "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDD6s0urf6lcJUpLtE4YT7sld8tyxvND3WGFnDRoOr+AgcYSOoWSSmRFDIh+RibieCahZANiAAR4IiJSwaRarsp+l9ZkLo3g+79IgQmopq97ECML5q7Q7t9cS+hB1DU5ebdfcQ9+QBW2er47sUKHxha5CTZ8GeaCLPkZaVk/36O1gi64DYYWIHivnc7RQ16jMl0tDCOaR0g=",
+    "Issuer": {
+      "CommonName": "Outer CA"
+    },
+    "IssuerExtensions": {
+      "CRLDistributionPoints": [
+        "https://outer-ca.example/crl/1"
+      ]
+    }
+  },
+  "Alternates": [
+    {
+      "SerialNumber": 2222,
+      "SignatureAlgorithm": "ECDSA-SHA384",
+      "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDC4g4DyjfS7s2Y7rWtw9DowDgROL3ThXZzB0tK1P5jPoVi51HWwcoOBCNGGOg3ij+KhZANiAAS+le9x6m3D4eqMpaA7eE682zGDN8b2YcPSEVEGzeTThD7eaLHD2yuy90fzCABdRB+avhAFkT02o+GU5ij/ew2+9U8v2vLIrNx4AsPJ4/Rw08WuzFECkp0yyeP/1nzGyWU=",
+      "Issuer": {
+        "CommonName": "Alternate CA P-384"
+      },
+      "IssuerExtensions": {
+        "CRLDistributionPoints": [
+          "https://alt-ca-p384.example/crl/1"
+        ]
+      }
+    }
+  ],
+  "SCTListTrailingBytes": "AA=="
+}

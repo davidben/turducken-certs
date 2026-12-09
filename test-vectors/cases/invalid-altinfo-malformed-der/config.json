@@ -1,0 +1,35 @@
+{
+  "Subject": {
+    "CommonName": "Subject"
+  },
+  "NotBefore": "2020-01-01T00:00:00Z",
+  "NotAfter": "2030-12-31T23:59:59Z",
+  "PublicKey": "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAETOcnfLPWFvqH7uNr0y3LT1cM3brJxl4pLANmMpA5xbpoeUVaam1Fk9oTQ1RMMbouffMiYLalX5VPl9ClTOpmlbGOA2mxCF29hAlDiqPQwziFEx7+UuET/RkoJH0AllA1",
+  "CommonExtensions": {
+    "DNSNames": [
+      "a.example"
+    ],
+    "KeyUsage": [
+      "DigitalSignature"
+    ],
+    "ExtKeyUsage": [
+      "ServerAuth"
+    ]
+  },
+  "Outer": {
+    "SerialNumber": 1111,
+    "SignatureAlgorithm": "ECDSA-SHA384",
+    "IssuerKey": "MIG2AgEAMBAGByqGSM49AgEGBSuBBAAiBIGeMIGbAgEBBDD6s0urf6lcJUpLtE4YT7sld8tyxvND3WGFnDRoOr+AgcYSOoWSSmRFDIh+RibieCahZANiAAR4IiJSwaRarsp+l9ZkLo3g+79IgQmopq97ECML5q7Q7t9cS+hB1DU5ebdfcQ9+QBW2er47sUKHxha5CTZ8GeaCLPkZaVk/36O1gi64DYYWIHivnc7RQ16jMl0tDCOaR0g=",
+    "Issuer": {
+      "CommonName": "Outer CA"
+    },
+    "IssuerExtensions": {
+      "CRLDistributionPoints": [
+        "https://outer-ca.example/crl/1"
+      ]
+    }
+  },
+  "SCTsBefore": [
+    "PqgAAjAB"
+  ]
+}
