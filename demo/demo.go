@@ -19,21 +19,21 @@ const (
 )
 
 var (
-	oidEmbeddedSCTV1           = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 11129, 2, 4, 2}
-	oidOuterCertificateBinding = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 11129, 2, 4, 8}
-
 	tagVersion    = cbasn1.Tag(0).Constructed().ContextSpecific()
 	tagExtensions = cbasn1.Tag(3).Constructed().ContextSpecific()
 
-	oidExtensionSubjectInfoAccess          = asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 1, 11}
-	oidExtensionSubjectDirectoryAttributes = asn1.ObjectIdentifier{2, 5, 29, 9}
-	oidExtensionSubjectKeyId               = asn1.ObjectIdentifier{2, 5, 29, 14}
-	oidExtensionKeyUsage                   = asn1.ObjectIdentifier{2, 5, 29, 15}
-	oidExtensionSubjectAltName             = asn1.ObjectIdentifier{2, 5, 29, 17}
-	oidExtensionBasicConstraints           = asn1.ObjectIdentifier{2, 5, 29, 19}
-	oidExtensionNameConstraints            = asn1.ObjectIdentifier{2, 5, 29, 30}
-	oidExtensionExtendedKeyUsage           = asn1.ObjectIdentifier{2, 5, 29, 37}
-	oidExtensionCABFOrganizationIdentifier = asn1.ObjectIdentifier{2, 23, 140, 3, 1}
+	oidSubjectInfoAccess          = asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 1, 11}
+	oidSubjectDirectoryAttributes = asn1.ObjectIdentifier{2, 5, 29, 9}
+	oidSubjectKeyId               = asn1.ObjectIdentifier{2, 5, 29, 14}
+	oidKeyUsage                   = asn1.ObjectIdentifier{2, 5, 29, 15}
+	oidSubjectAltName             = asn1.ObjectIdentifier{2, 5, 29, 17}
+	oidBasicConstraints           = asn1.ObjectIdentifier{2, 5, 29, 19}
+	oidNameConstraints            = asn1.ObjectIdentifier{2, 5, 29, 30}
+	oidCRLDistributionPoints      = asn1.ObjectIdentifier{2, 5, 29, 31}
+	oidExtendedKeyUsage           = asn1.ObjectIdentifier{2, 5, 29, 37}
+	oidCABFOrganizationIdentifier = asn1.ObjectIdentifier{2, 23, 140, 3, 1}
+	oidEmbeddedSCTV1              = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 11129, 2, 4, 2}
+	oidOuterCertificateBinding    = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 11129, 2, 4, 8}
 )
 
 func copyAndSaveASN1Element(out *cryptobyte.Builder, in *cryptobyte.String, saveElem *cryptobyte.String, tag cbasn1.Tag) bool {
@@ -128,15 +128,15 @@ func readX509Extension(s *cryptobyte.String) (ext cryptobyte.String, oid asn1.Ob
 }
 
 func isInvalidIssuerExtension(oid asn1.ObjectIdentifier) bool {
-	return oid.Equal(oidExtensionSubjectKeyId) ||
-		oid.Equal(oidExtensionKeyUsage) ||
-		oid.Equal(oidExtensionSubjectAltName) ||
-		oid.Equal(oidExtensionSubjectDirectoryAttributes) ||
-		oid.Equal(oidExtensionBasicConstraints) ||
-		oid.Equal(oidExtensionNameConstraints) ||
-		oid.Equal(oidExtensionExtendedKeyUsage) ||
-		oid.Equal(oidExtensionSubjectInfoAccess) ||
-		oid.Equal(oidExtensionCABFOrganizationIdentifier)
+	return oid.Equal(oidSubjectKeyId) ||
+		oid.Equal(oidKeyUsage) ||
+		oid.Equal(oidSubjectAltName) ||
+		oid.Equal(oidSubjectDirectoryAttributes) ||
+		oid.Equal(oidBasicConstraints) ||
+		oid.Equal(oidNameConstraints) ||
+		oid.Equal(oidExtendedKeyUsage) ||
+		oid.Equal(oidSubjectInfoAccess) ||
+		oid.Equal(oidCABFOrganizationIdentifier)
 }
 
 func extractAlternateCertificate(outer *x509.Certificate, altInfo cryptobyte.String) (*x509.Certificate, error) {
@@ -310,6 +310,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "\n")
 		fmt.Fprintf(os.Stderr, "Available commands:\n")
 		fmt.Fprintf(os.Stderr, "  extract - Extract alternate certificates from an outer certificate\n")
+		fmt.Fprintf(os.Stderr, "  generate - Generate an outer certificate from a config file\n")
 	}
 
 	flag.Parse()
@@ -322,6 +323,11 @@ func main() {
 	case "extract":
 		if err := extract(flag.Args()[1:]); err != nil {
 			fmt.Fprintf(os.Stderr, "Error extracting certificates: %s\n", err)
+			os.Exit(1)
+		}
+	case "generate":
+		if err := generate(flag.Args()[1:]); err != nil {
+			fmt.Fprintf(os.Stderr, "Error generating certificate: %s\n", err)
 			os.Exit(1)
 		}
 	default:

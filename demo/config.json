@@ -1,0 +1,57 @@
+{
+  "Subject": {
+    "CommonName": "Subject"
+  },
+  "NotBefore": "2020-01-01T00:00:00Z",
+  "NotAfter": "2030-12-31T23:59:59Z",
+  "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyxiC16lts+SOL87OwHhGDzK9/dyUd7sM80jAf53VL+AV38HoHKpmA7LJoYLf4yVhcVleNcxufsAfcPueTLX0Vg==",
+  "CommonExtensions": {
+    "DNSNames": ["a.example"],
+    "KeyUsage": ["DigitalSignature"],
+    "ExtKeyUsage": ["ServerAuth"]
+  },
+  "Outer": {
+    "SerialNumber": 1111,
+    "SignatureAlgorithm": "ECDSA-SHA256",
+    "IssuerKey": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgthrguld6LZNJw6UMbhyTkML7u3BMcdEyomQIwB+N2o6hRANCAAR6nKeTu+M2OxL7HCjH/i0+lnIx7OE0b3DnXWVue+5TBVDq8aG6KqFq+xprV5ll6QtPJb+TTBp+Kv1IRpDxMpxt",
+    "Issuer": {
+      "CommonName": "Outer CA"
+    },
+    "IssuerExtensions": {
+      "CRLDistributionPoints": [
+        "https://outer-ca.example/crl/1",
+        "https://outer-ca.example/crl/2"
+      ]
+    }
+  },
+  "Alternates": [
+    {
+      "SerialNumber": 2222,
+      "SignatureAlgorithm": "ML-DSA-44",
+      "IssuerKey": "MDQCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f",
+      "Issuer": {
+        "CommonName": "Alternate CA 1"
+      },
+      "IssuerExtensions": {
+        "CRLDistributionPoints": [
+          "https://alt-ca-1.example/crl/1",
+          "https://alt-ca-1.example/crl/2"
+        ]
+      }
+    },
+    {
+      "SerialNumber": 3333,
+      "SignatureAlgorithm": "ML-DSA-65",
+      "IssuerKey": "MDQCAQAwCwYJYIZIAWUDBAMSBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f",
+      "Issuer": {
+        "CommonName": "Alternate CA 2"
+      },
+      "IssuerExtensions": {
+        "CRLDistributionPoints": [
+          "https://alt-ca-2.example/crl/1",
+          "https://alt-ca-2.example/crl/2"
+        ]
+      }
+    }
+  ]
+}
