@@ -112,6 +112,7 @@ Table of Contents
      9.1.  Normative References
      9.2.  Informative References
    Appendix A.  ASN.1 Module
+   Appendix B.  Test Vectors
    Acknowledgments
    Authors' Addresses
 
@@ -1328,6 +1329,11 @@ Table of Contents
               RFC 9618, DOI 10.17487/RFC9618, August 2024,
               <https://www.rfc-editor.org/rfc/rfc9618>.
 
+   [TestVectors]
+              IETF, "Test Vectors", December 2026,
+              <https://github.com/davidben/turducken-certs/tree/main/
+              test-vectors/>.
+
 Appendix A.  ASN.1 Module
 
    This module uses structures defined in [RFC5912].
@@ -1394,6 +1400,12 @@ Appendix A.  ASN.1 Module
    }
 
    END
+
+Appendix B.  Test Vectors
+
+   [TestVectors] contains a set of test vectors for extracting alternate
+   certificates.  Each test vector contains an outer certificate and the
+   expected alternate certificates, if any.
 
 Acknowledgments
 
