@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-06T06:53:16.297853+00:00",
+  "timestamp": "2026-12-10T13:58:28.239441+00:00",
   "repo": "davidben/turducken-certs",
   "labels": [
     {
@@ -268,6 +268,37 @@
       "updatedAt": "2026-11-26T00:35:04Z",
       "closedAt": "2026-11-26T00:35:04Z",
       "comments": []
+    },
+    {
+      "number": 39,
+      "id": "I_kwDOTGW8t88AAAABmdZpdg",
+      "title": "Add test vectors",
+      "url": "https://github.com/davidben/turducken-certs/issues/39",
+      "state": "CLOSED",
+      "author": "davidben",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "This is a hairy construction. We should include test vectors.",
+      "createdAt": "2026-12-08T16:36:08Z",
+      "updatedAt": "2026-12-09T23:17:22Z",
+      "closedAt": "2026-12-09T23:17:22Z",
+      "comments": [
+        {
+          "author": "davidben",
+          "authorAssociation": "OWNER",
+          "body": "It's just a start and may be broken, but the demo tool has a `generate` subcommand now. We can probably use that to build the test cases we want.",
+          "createdAt": "2026-12-09T07:42:00Z",
+          "updatedAt": "2026-12-09T07:42:00Z"
+        },
+        {
+          "author": "davidben",
+          "authorAssociation": "OWNER",
+          "body": "Done",
+          "createdAt": "2026-12-09T23:17:22Z",
+          "updatedAt": "2026-12-09T23:17:22Z"
+        }
+      ]
     }
   ],
   "pulls": [
@@ -2840,6 +2871,77 @@
           "body": "it will do. LGTM",
           "createdAt": "2026-12-04T13:33:43Z",
           "updatedAt": "2026-12-04T13:33:44Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 40,
+      "id": "PR_kwDOTGW8t88AAAABVUVOYQ",
+      "title": "Retitle to \"Fitting Other Witnesses in Legacy Certificates\"",
+      "url": "https://github.com/davidben/turducken-certs/pull/40",
+      "state": "MERGED",
+      "author": "davidben",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "The current title (Embedded Alternate Issuer Certificates) uses more of the words that appear in the document, but is kind of a weird turn of phrase. To the point that I tried pretty hard to avoid using it in the document body because it flows badly.\n\nThis one seems to flow a bit better? No other reason to consider changing to this particular name. Definitely not.\n\nHaven't renamed the file. I figure we'll do that during adoption.",
+      "createdAt": "2026-12-09T02:47:46Z",
+      "updatedAt": "2026-12-09T17:49:29Z",
+      "baseRepository": "davidben/turducken-certs",
+      "baseRefName": "main",
+      "baseRefOid": "28089f5e5489ae54adb823df3475ea31d3d2c9fb",
+      "headRepository": "davidben/turducken-certs",
+      "headRefName": "fowl-certs",
+      "headRefOid": "7021ea7da4a88162e4de8eab30e6e506d39569a6",
+      "closedAt": "2026-12-09T17:49:26Z",
+      "mergedAt": "2026-12-09T17:49:25Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "faa359471309564a2ae8daa172dc1a268034b93b"
+      },
+      "comments": [
+        {
+          "author": "dconnolly",
+          "authorAssociation": "NONE",
+          "body": "I support this refeathering I MEAN renaming",
+          "createdAt": "2026-12-09T02:49:52Z",
+          "updatedAt": "2026-12-09T02:49:52Z"
+        },
+        {
+          "author": "bob-beck",
+          "authorAssociation": "NONE",
+          "body": "I think this flies in the right direction ",
+          "createdAt": "2026-12-09T02:50:51Z",
+          "updatedAt": "2026-12-09T02:50:51Z"
+        },
+        {
+          "author": "bob-beck",
+          "authorAssociation": "NONE",
+          "body": "I also like \"fitting\" as this reminds me of putting myself into modern size tshirts which has some eerie similarities to this process",
+          "createdAt": "2026-12-09T13:52:19Z",
+          "updatedAt": "2026-12-09T13:52:19Z"
+        },
+        {
+          "author": "ounsworth",
+          "authorAssociation": "COLLABORATOR",
+          "body": "I worry that we're over-fixating on the whimsy in a way that will make this seem less serious, but I don't feel strongly enough to vote against this PR, so go for it.\r\n\r\n But I do think that it's right to have a name for this thing that's distinct from PQOOC -- IE a FOWL cert is type of PQOOC, but other types of PQOOC may exist.\r\n\r\nGo for it.",
+          "createdAt": "2026-12-09T15:45:33Z",
+          "updatedAt": "2026-12-09T15:45:33Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOTGW8t88AAAABdVnDcg",
+          "commit": {
+            "abbreviatedOid": "7021ea7"
+          },
+          "author": "ounsworth",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-09T15:45:44Z",
+          "updatedAt": "2026-12-09T15:45:44Z",
           "comments": []
         }
       ]
