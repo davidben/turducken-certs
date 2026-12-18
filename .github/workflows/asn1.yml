@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check ASN.1 in the MTC draft
+      - name: Check ASN.1 in the draft
         uses: turbolight-solutions/glint/action@v0.0.10
         with:
           files: draft-davidben-lamps-turducken-certs.md
