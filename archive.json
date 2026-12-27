@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-20T04:29:53.383968+00:00",
+  "timestamp": "2026-12-27T05:10:53.717321+00:00",
   "repo": "davidben/turducken-certs",
   "labels": [
     {
@@ -2951,26 +2951,42 @@
       "id": "PR_kwDOTGW8t88AAAABYFKrAA",
       "title": "Add asn1 linter",
       "url": "https://github.com/davidben/turducken-certs/pull/41",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "egudzenko",
-      "authorAssociation": "NONE",
+      "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "It'd be nice to have this here too, as we already have it in MTC.\nhttps://github.com/egudzenko/turducken-certs/actions/runs/50339347505/job/155287421058?pr=1 - an example of how it works.",
       "createdAt": "2026-12-18T16:37:18Z",
-      "updatedAt": "2026-12-18T16:40:53Z",
+      "updatedAt": "2026-12-26T18:49:21Z",
       "baseRepository": "davidben/turducken-certs",
       "baseRefName": "main",
       "baseRefOid": "8e6dc80011170ea3a94558528bd07daabbe5055c",
       "headRepository": "egudzenko/turducken-certs",
       "headRefName": "egudzenko/asn1-linter",
       "headRefOid": "41fd8c5ee243e0ad9ddf85a8dc9f4e3e3fd9eadb",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-26T18:49:21Z",
+      "mergedAt": "2026-12-26T18:49:21Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "5a81c61dd84488ba4cd756cee1a2b91ee8d2a745"
+      },
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOTGW8t88AAAABhGjIgw",
+          "commit": {
+            "abbreviatedOid": "41fd8c5"
+          },
+          "author": "davidben",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-26T18:45:34Z",
+          "updatedAt": "2026-12-26T18:45:34Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
